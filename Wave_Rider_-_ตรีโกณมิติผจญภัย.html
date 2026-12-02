@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wave Rider: ตรีโกณมิติผจญภัย</title>
+    <!-- โหลด Tailwind CSS และฟอนต์ภาษาไทย Prompt / Sarabun + ฟอนต์คณิตศาสตร์ JetBrains Mono -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #050811;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-math {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom Range Slider สำหรับมือถือ แท็บเล็ต และคอมพิวเตอร์ */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 999px;
+            outline: none;
+            border: 1px solid #334155;
+            transition: opacity 0.2s;
+            touch-action: pan-y;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #22d3ee;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.85);
+            border: 2px solid #ffffff;
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover:not(:disabled) {
+            transform: scale(1.15);
+        }
+
+        input[type="range"]:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        input[type="range"]:disabled::-webkit-slider-thumb {
+            background: #64748b;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        #sliderA::-webkit-slider-thumb { background: #22d3ee; box-shadow: 0 0 10px rgba(34, 211, 238, 0.85); }
+        #sliderB::-webkit-slider-thumb { background: #fbbf24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.85); }
+        #sliderC::-webkit-slider-thumb { background: #e879f9; box-shadow: 0 0 10px rgba(232, 121, 249, 0.85); }
+        #sliderD::-webkit-slider-thumb { background: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.85); }
+
+        .neon-card {
+            box-shadow: 0 0 28px rgba(6, 182, 212, 0.14), inset 0 0 18px rgba(6, 182, 212, 0.05);
+        }
+
+        .btn-launch {
+            background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.42);
+            transition: all 0.16s ease;
+        }
+
+        .btn-launch:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 25px rgba(16, 185, 129, 0.65);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
+            transition: all 0.16s ease;
+        }
+
+        @keyframes shakeCanvas {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-6px, 4px); }
+            40% { transform: translate(6px, -4px); }
+            60% { transform: translate(-4px, -3px); }
+            80% { transform: translate(4px, 3px); }
+        }
+        .shake-effect {
+            animation: shakeCanvas 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-3 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#050811] to-black">
+
+    <!-- =====================================================================
+         แถบเมนูด้านบน (HEADER): โลโก้, โหมด/แผนที่ด่าน, สรุปคะแนน, คู่มือ, เครื่องมือ
+         ===================================================================== -->
+    <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-2 mb-2 bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl px-3 py-2 shadow-lg">
+        <!-- โลโก้และชื่อเกม -->
+        <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/30 shrink-0">
+                <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 5-6 7.5 0"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-bold tracking-wide bg-gradient-to-r from-cyan-400 via-sky-300 to-emerald-400 bg-clip-text text-transparent leading-tight">
+                    WAVE RIDER: ตรีโกณมิติผจญภัย
+                </h1>
+                <p class="text-[10px] sm:text-[11px] text-slate-400">4 โหมด • 30 ด่าน • ครบ 6 ฟังก์ชันตรีโกณมิติ</p>
+            </div>
+        </div>
+
+        <!-- ปุ่มนำทางและเครื่องมือ -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="openModeSelectorBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/30 hover:to-emerald-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-semibold transition cursor-pointer">
+                <span id="headerModeIcon">🟢</span>
+                <span id="headerModeName">Easy</span>
+            </button>
+
+            <button id="openLevelMapBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                <span>🗺️</span>
+                <span>ด่าน <span id="headerLevelNum" class="font-math text-cyan-400">1</span>/<span id="headerLevelTotal">10</span></span>
+                <span class="text-amber-400 font-math text-[11px]">★<span id="totalStarsBadge">0</span></span>
+            </button>
+
+            <button id="openScoreBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold transition cursor-pointer">
+                <span>📊</span>
+                <span>สรุปคะแนน</span>
+            </button>
+
+            <button id="tutorialOpenBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-medium transition cursor-pointer">
+                <span>📖</span>
+                <span class="hidden md:inline">คู่มือ / สอนเล่น</span>
+                <span class="md:hidden">คู่มือ</span>
+            </button>
+
+            <button id="toggleAnnotBtn" type="button" title="เปิด/ปิดป้ายกำกับคณิตศาสตร์บนกราฟ" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-medium transition cursor-pointer">
+                <span>📐</span>
+            </button>
+
+            <button id="hintBtn" type="button" title="คำใบ้คณิตศาสตร์ประจำด่าน" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-medium transition cursor-pointer">
+                <span>💡</span>
+            </button>
+
+            <button id="soundBtn" type="button" title="เปิด/ปิดเสียงประกอบ" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition cursor-pointer">
+                <svg id="soundOnIcon" class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="soundOffIcon" class="w-4 h-4 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         พื้นที่หลัก (MAIN): แถบภารกิจด่าน, สนามเกม Canvas และแผงควบคุมตัวแปร
+         ===================================================================== -->
+    <main class="max-w-6xl w-full mx-auto flex-1 flex flex-col gap-2">
+
+        <!-- แถบข้อมูลด่าน + ตัวจับเวลา (02:00 / 02:30 / 03:00) + จำนวนครั้ง + ดาว -->
+        <div class="bg-slate-900/85 border border-slate-800 rounded-2xl px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span id="chapterBadge" class="px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🟢 โหมด Easy (sin / cos)</span>
+                    <span id="levelBadge" class="px-2 py-0.5 text-[10px] sm:text-[11px] font-semibold rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">ข้อ 1/10</span>
+                    <h2 id="levelTitle" class="text-xs sm:text-sm font-semibold text-white truncate">ข้อที่ 1: แอมพลิจูดพื้นฐาน (A)</h2>
+                </div>
+                <p id="levelDesc" class="text-[11px] text-slate-300 mt-0.5 line-clamp-2">ปรับค่า A เพื่อยืดความสูงของคลื่น sin ให้แตะดาวทั้ง 3 ดวงและผ่านประตูเลเซอร์</p>
+            </div>
+
+            <!-- สถานะจำกัดครั้ง / จับเวลานับถอยหลัง / ดาว -->
+            <div class="flex items-center gap-2 self-end sm:self-center shrink-0 flex-wrap">
+                <div id="attemptsBadge" class="hidden px-2.5 py-1 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-[11px] font-math font-semibold">
+                    🚀 เหลือ: <span id="attemptsLeftText">4</span> ครั้ง
+                </div>
+                <div id="timerBadge" class="px-2.5 py-1 rounded-xl bg-amber-950/80 border border-amber-500/50 text-amber-200 text-xs font-math font-bold">
+                    ⏱️ <span id="timerText">02:00</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-950/90 px-2.5 py-1 rounded-xl border border-slate-800">
+                    <span class="text-[10px] text-slate-400">ดาว:</span>
+                    <div id="hudStars" class="flex items-center gap-0.5 text-sm">
+                        <span class="text-slate-700">★</span>
+                        <span class="text-slate-700">★</span>
+                        <span class="text-slate-700">★</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- กล่องคำใบ้คณิตศาสตร์ (พับเปิด-ปิดได้) -->
+        <div id="hintBox" class="hidden bg-indigo-950/85 border border-indigo-500/40 rounded-2xl px-3.5 py-2 text-xs text-indigo-100 shadow-lg">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2">
+                    <span class="text-base">📐</span>
+                    <div>
+                        <h3 class="font-semibold text-indigo-300">แนวคิดคณิตศาสตร์ประจำด่านนี้:</h3>
+                        <p id="hintText" class="leading-relaxed text-indigo-100/95 mt-0.5"></p>
+                    </div>
+                </div>
+                <button id="closeHintBtn" type="button" class="text-indigo-400 hover:text-white px-2 py-0.5 rounded-lg cursor-pointer">✕</button>
+            </div>
+        </div>
+
+        <!-- สนามเกม HTML5 Canvas -->
+        <div id="canvasWrapper" class="relative w-full h-[255px] sm:h-[315px] md:h-[355px] min-h-[245px] bg-slate-950 rounded-2xl border border-slate-800 neon-card overflow-hidden">
+            <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+            <!-- ป้ายสถานะการเล่นมุมขวาบน -->
+            <div id="statusBadge" class="absolute top-2 right-2.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-slate-900/90 border border-cyan-500/40 text-cyan-300 backdrop-blur-sm pointer-events-none">
+                โหมดปรับแต่งเส้นทาง (Preview)
+            </div>
+
+            <!-- คำอธิบายสัญลักษณ์ในสนามมุมซ้ายล่าง -->
+            <div class="hidden sm:flex items-center gap-3 absolute bottom-2 left-11 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-800/90 text-[10px] text-slate-400 pointer-events-none">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span> แกนกลาง y=D</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 border-b border-dashed border-rose-500 inline-block"></span> เส้นกำกับอนันต์ (Asymptote)</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> ดาว</span>
+                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> เส้นชัย</span>
+            </div>
+
+            <!-- หน้าต่างแจ้งผลเมื่อผ่านด่าน ชนสิ่งกีดขวาง หรือหมดเวลา พร้อมระบบวิเคราะห์จุดพลาดอัตโนมัติ -->
+            <div id="resultOverlay" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-3 z-10">
+                <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-5 max-w-md w-full text-center shadow-2xl">
+                    <div id="resultIcon" class="text-3xl sm:text-4xl mb-1">🎉</div>
+                    <h3 id="resultTitle" class="text-lg sm:text-xl font-bold text-white mb-1">ภารกิจสำเร็จ!</h3>
+                    <p id="resultMessage" class="text-xs sm:text-sm text-slate-300 mb-2">คุณนำร่องคลื่นสัญญาณเข้าสู่ประตูมิติได้อย่างแม่นยำ</p>
+
+                    <!-- กล่องวิเคราะห์จุดพลาดอัตโนมัติ -->
+                    <div id="diagnosticBox" class="hidden bg-amber-950/60 border border-amber-500/40 rounded-xl p-2.5 mb-3 text-left text-xs text-amber-100">
+                        <div class="font-semibold text-amber-300 mb-0.5">🔍 ระบบวิเคราะห์จุดพลาดอัตโนมัติ:</div>
+                        <p id="diagnosticText" class="leading-relaxed"></p>
+                    </div>
+
+                    <div id="resultStars" class="flex justify-center gap-2 text-3xl mb-3">
+                        <span>★</span><span>★</span><span>★</span>
+                    </div>
+
+                    <div class="flex gap-2 justify-center">
+                        <button id="overlayRetryBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium border border-slate-600 transition cursor-pointer">
+                            ปรับสมการใหม่
+                        </button>
+                        <button id="overlayNextBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl btn-launch text-slate-950 text-xs sm:text-sm font-bold transition cursor-pointer">
+                            ด่านถัดไป ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             แผงควบคุมสมการและตัวแปร A, B, C, D + ปุ่มปล่อยยาน
+             ===================================================================== -->
+        <section class="bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl p-2.5 sm:p-3.5 shadow-xl space-y-2.5">
+            <!-- แถบแสดงสมการแบบ Real-time + สรุปผลลัพธ์ + ปุ่มเครื่องมือ + ปุ่มปล่อยยาน -->
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 bg-slate-950/90 border border-slate-800/90 rounded-xl px-3 py-2">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] text-slate-400">สมการ:</span>
+                        <div class="font-math text-xs sm:text-base font-bold tracking-tight flex flex-wrap items-center gap-0.5">
+                            <span class="text-slate-300">y =</span>
+                            <span id="eqA" class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">1.0</span>
+                            <span id="eqFunc" class="text-emerald-300 font-bold mx-0.5">sin</span>
+                            <span class="text-slate-400">(</span>
+                            <span id="eqB" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">1.0</span>
+                            <span class="text-slate-200">x</span>
+                            <span id="eqSignC" class="text-slate-400 mx-0.5">-</span>
+                            <span id="eqC" class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30">0</span>
+                            <span class="text-slate-400">)</span>
+                            <span class="text-slate-400 mx-0.5">+</span>
+                            <span id="eqD" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">0.0</span>
+                        </div>
+                        <span class="text-[11px] font-math text-slate-400 bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-800">
+                            คาบ T = <span id="periodReadout" class="text-amber-300">2.00π</span>
+                        </span>
+                    </div>
+                    <div id="liveFeedbackBanner" class="text-[11px] text-cyan-200/90 flex items-center gap-1.5">
+                        <span class="text-cyan-400">▸</span>
+                        <span id="liveFeedbackText">แอมพลิจูด |A| = 1.0 | คาบ T = 2.00π | แกนกลาง y = 0.0</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <button id="undoBtn" type="button" disabled title="ย้อนกลับค่าตัวแปรก่อนหน้า" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-medium border border-slate-700 transition cursor-pointer">
+                        ↩️ ย้อนกลับ
+                    </button>
+                    <button id="speedBtn" type="button" title="สลับความเร็วการบิน 1x / 2x" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-math text-xs font-bold border border-slate-700 transition cursor-pointer">
+                        ⚡1x
+                    </button>
+                    <button id="defaultResetBtn" type="button" title="รีเซ็ตค่าเริ่มต้นของด่าน" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition cursor-pointer">
+                        🔄 รีเซ็ต
+                    </button>
+                    <button id="actionBtn" type="button" class="flex-1 lg:flex-initial min-w-[145px] sm:min-w-[175px] py-2.5 px-4 rounded-xl btn-launch text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                        <span id="actionIcon">🚀</span>
+                        <span id="actionText">ปล่อยยาน</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- แถบปรับค่าตัวแปร 4 ตัว: A, B, C, D (รองรับทัชสกรีน + ปุ่มละเอียด - / + + ปุ่ม ?) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <!-- ตัวแปร A -->
+                <div id="cardA" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-1">
+                            <label for="sliderA" class="text-xs font-semibold text-cyan-300">A • แอมพลิจูด</label>
+                            <span id="lockA" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">🔒</span>
+                            <button type="button" data-info="A" class="var-info-btn w-4 h-4 rounded-full bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 text-[10px] font-bold flex items-center justify-center cursor-pointer" title="ดูรายละเอียดตัวแปร A">?</button>
+                        </div>
+                        <span id="valA" class="font-math text-xs font-bold text-cyan-300 bg-cyan-950/70 px-2 py-0.5 rounded-md border border-cyan-500/30">1.0</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mb-1.5">ยืด/หดความสูงหรือพลิกกลับหัวกราฟ</p>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-param="A" data-dir="-1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">−</button>
+                        <input id="sliderA" type="range" min="-3.5" max="3.5" step="0.5" value="1.0">
+                        <button type="button" data-param="A" data-dir="1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">+</button>
+                    </div>
+                    <div id="subEffectA" class="text-[10px] font-math text-cyan-200/80 mt-1 truncate">ตัวคูณแนวตั้ง |A|: 1.0</div>
+                </div>
+
+                <!-- ตัวแปร B -->
+                <div id="cardB" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-1">
+                            <label for="sliderB" class="text-xs font-semibold text-amber-300">B • ความถี่</label>
+                            <span id="lockB" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">🔒</span>
+                            <button type="button" data-info="B" class="var-info-btn w-4 h-4 rounded-full bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 text-[10px] font-bold flex items-center justify-center cursor-pointer" title="ดูรายละเอียดตัวแปร B">?</button>
+                        </div>
+                        <span id="valB" class="font-math text-xs font-bold text-amber-300 bg-amber-950/70 px-2 py-0.5 rounded-md border border-amber-500/30">1.0</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mb-1.5">บีบ/ยืดคาบ (Period) ของลูกคลื่น</p>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-param="B" data-dir="-1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">−</button>
+                        <input id="sliderB" type="range" min="0.5" max="3.0" step="0.5" value="1.0">
+                        <button type="button" data-param="B" data-dir="1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">+</button>
+                    </div>
+                    <div id="subEffectB" class="text-[10px] font-math text-amber-200/80 mt-1 truncate">คาบ T (2π/B): 2.00π</div>
+                </div>
+
+                <!-- ตัวแปร C -->
+                <div id="cardC" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-1">
+                            <label for="sliderC" class="text-xs font-semibold text-fuchsia-300">C • เลื่อนเฟส</label>
+                            <span id="lockC" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">🔒</span>
+                            <button type="button" data-info="C" class="var-info-btn w-4 h-4 rounded-full bg-fuchsia-500/20 hover:bg-fuchsia-500/40 text-fuchsia-300 text-[10px] font-bold flex items-center justify-center cursor-pointer" title="ดูรายละเอียดตัวแปร C">?</button>
+                        </div>
+                        <span id="valC" class="font-math text-xs font-bold text-fuchsia-300 bg-fuchsia-950/70 px-2 py-0.5 rounded-md border border-fuchsia-500/30">0</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mb-1.5">เลื่อนกราฟไปทางซ้ายหรือขวา</p>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-param="C" data-dir="-1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">−</button>
+                        <input id="sliderC" type="range" min="-4" max="4" step="1" value="0">
+                        <button type="button" data-param="C" data-dir="1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-fuchsia-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">+</button>
+                    </div>
+                    <div id="subEffectC" class="text-[10px] font-math text-fuchsia-200/80 mt-1 truncate">เลื่อนเฟส: 0</div>
+                </div>
+
+                <!-- ตัวแปร D -->
+                <div id="cardD" class="bg-slate-950/75 border border-slate-800/90 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center gap-1">
+                            <label for="sliderD" class="text-xs font-semibold text-sky-300">D • เลื่อนแนวดิ่ง</label>
+                            <span id="lockD" class="hidden text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">🔒</span>
+                            <button type="button" data-info="D" class="var-info-btn w-4 h-4 rounded-full bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 text-[10px] font-bold flex items-center justify-center cursor-pointer" title="ดูรายละเอียดตัวแปร D">?</button>
+                        </div>
+                        <span id="valD" class="font-math text-xs font-bold text-sky-300 bg-sky-950/70 px-2 py-0.5 rounded-md border border-sky-500/30">+0.0</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 mb-1.5">ยกระดับเส้นแกนกลางสมดุลขึ้น-ลง</p>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" data-param="D" data-dir="-1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">−</button>
+                        <input id="sliderD" type="range" min="-2.0" max="2.0" step="0.5" value="0.0">
+                        <button type="button" data-param="D" data-dir="1" class="fine-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-math font-bold text-sm flex items-center justify-center border border-slate-700 shrink-0 cursor-pointer">+</button>
+                    </div>
+                    <div id="subEffectD" class="text-[10px] font-math text-sky-200/80 mt-1 truncate">แกนกลาง: y = 0.0</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         MODAL 1: หน้าต่างเลือกโหมดและแผนที่ด่าน (Mode & Level Selector Modal)
+         ===================================================================== -->
+    <div id="modeLevelModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <span>🗺️</span> เลือกโหมดและแผนที่ด่าน (30 ด่าน)
+                    </h2>
+                    <p class="text-xs text-slate-400">สลับโหมด Easy / Medium / Hard / Challenge ได้ทันที • ดาวในโหมดนี้: <span id="mapTotalStars" class="text-amber-400 font-bold font-math">0 / 30</span></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="teacherUnlockBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-medium transition cursor-pointer">
+                        🔑 ปลดล็อกทุกด่าน (ครูผู้สอน)
+                    </button>
+                    <button id="closeModeLevelBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- แถบเลือก 4 โหมด -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button type="button" data-select-mode="easy" class="mode-tab-btn p-2.5 rounded-2xl border text-left transition cursor-pointer">
+                        <div class="text-xs sm:text-sm font-bold text-emerald-300">🟢 Easy</div>
+                        <div class="text-[10px] text-slate-400 font-math">10 ข้อ • ⏱️ 02:00</div>
+                        <div class="text-[11px] font-math text-amber-400 mt-0.5">★ <span id="tabEasyStars">0</span>/30</div>
+                    </button>
+                    <button type="button" data-select-mode="medium" class="mode-tab-btn p-2.5 rounded-2xl border text-left transition cursor-pointer">
+                        <div class="text-xs sm:text-sm font-bold text-amber-300">🟡 Medium</div>
+                        <div class="text-[10px] text-slate-400 font-math">10 ข้อ • ⏱️ 02:30</div>
+                        <div class="text-[11px] font-math text-amber-400 mt-0.5">★ <span id="tabMedStars">0</span>/30</div>
+                    </button>
+                    <button type="button" data-select-mode="hard" class="mode-tab-btn p-2.5 rounded-2xl border text-left transition cursor-pointer">
+                        <div class="text-xs sm:text-sm font-bold text-rose-300">🔴 Hard</div>
+                        <div class="text-[10px] text-slate-400 font-math">10 ข้อ • ⏱️ 03:00</div>
+                        <div class="text-[11px] font-math text-amber-400 mt-0.5">★ <span id="tabHardStars">0</span>/30</div>
+                    </button>
+                    <button type="button" data-select-mode="challenge" class="mode-tab-btn p-2.5 rounded-2xl border text-left transition cursor-pointer">
+                        <div class="text-xs sm:text-sm font-bold text-cyan-300">🏆 Challenge</div>
+                        <div class="text-[10px] text-slate-400 font-math">30 ด่านเรียงลำดับ</div>
+                        <div class="text-[11px] font-math text-amber-400 mt-0.5">★ <span id="tabChalStars">0</span>/90</div>
+                    </button>
+                </div>
+
+                <!-- รายละเอียดโหมดที่กำลังเปิดดู + กริดด่าน -->
+                <div id="modeInfoBanner" class="bg-slate-950/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 text-xs text-slate-300"></div>
+                <div id="levelMapBody" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: หน้าต่างสรุปคะแนนและผลการเรียนรู้ (Score Summary Modal)
+         ===================================================================== -->
+    <div id="scoreModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📊</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">ตารางสรุปคะแนนและผลการเรียนรู้</h2>
+                        <p class="text-xs text-slate-400">แยกสถิติตามโหมด Easy, Medium, Hard และโหมด Challenge 30 ด่าน</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="resetProgressBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-medium transition cursor-pointer">
+                        🗑️ รีเซ็ตความคืบหน้า
+                    </button>
+                    <button id="closeScoreModalBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- กล่องยืนยันการรีเซ็ตความคืบหน้าภายในหน้าต่าง (ไม่ใช้ confirm/alert) -->
+                <div id="resetConfirmBox" class="hidden bg-rose-950/80 border border-rose-500/50 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                    <div class="text-rose-100">
+                        <span class="font-bold text-rose-300">⚠️ ยืนยันการล้างข้อมูลทั้งหมด?</span> ดาว คะแนน และเวลาของทุกโหมดจะกลับเป็น 0
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="cancelResetBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium cursor-pointer">ยกเลิก</button>
+                        <button id="confirmResetBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer">ยืนยันรีเซ็ต</button>
+                    </div>
+                </div>
+
+                <!-- การ์ดสถิติภาพรวม 4 ช่อง -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-slate-950/90 border border-cyan-500/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">คะแนนโหมดฝึกซ้อมรวม</div>
+                        <div class="text-lg sm:text-xl font-bold font-math text-cyan-300 mt-0.5"><span id="summaryTotalScore">0</span></div>
+                        <div class="text-[10px] text-slate-500">เต็ม 9,000 คะแนน</div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">ดาวสะสมรวม (3 โหมด)</div>
+                        <div class="text-lg sm:text-xl font-bold font-math text-amber-400 mt-0.5"><span id="summaryStarCount">0</span> / 90 ★</div>
+                        <div class="text-[10px] text-slate-500">ความสำเร็จ <span id="summaryPercent">0</span>%</div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-emerald-500/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">โหมด Challenge (1–30)</div>
+                        <div class="text-lg sm:text-xl font-bold font-math text-emerald-400 mt-0.5"><span id="summaryChalPassed">0</span> / 30</div>
+                        <div class="text-[10px] text-slate-500">★ <span id="summaryChalStars">0</span>/90 | ⏱️ <span id="summaryChalTime">00:00</span></div>
+                    </div>
+                    <div class="bg-slate-950/90 border border-indigo-500/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-slate-400">ระดับความเชี่ยวชาญ</div>
+                        <div id="summaryRankBadge" class="text-xs sm:text-sm font-bold text-indigo-300 mt-1 leading-snug">นักสำรวจคลื่นฝึกหัด</div>
+                    </div>
+                </div>
+
+                <!-- สรุปคะแนนแยกตามโหมด -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-bold text-cyan-300">📚 สรุปคะแนนแยกตามโหมดการเล่น</h3>
+                        <span class="text-[11px] text-slate-400">1 ดาว = 100 คะแนน</span>
+                    </div>
+                    <div id="modeSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+                </div>
+
+                <!-- ตารางรายละเอียดคะแนนทั้ง 30 ด่าน -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5">
+                    <h3 class="text-sm font-bold text-emerald-300 mb-2.5">📋 รายละเอียดคะแนนรายข้อ (30 ด่าน)</h3>
+                    <div class="overflow-x-auto max-h-56 overflow-y-auto border border-slate-800 rounded-xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="bg-slate-900 text-slate-300 sticky top-0">
+                                <tr>
+                                    <th class="p-2 border-b border-slate-800">โหมด</th>
+                                    <th class="p-2 border-b border-slate-800">ข้อ</th>
+                                    <th class="p-2 border-b border-slate-800">ฟังก์ชัน</th>
+                                    <th class="p-2 border-b border-slate-800">หัวข้อ</th>
+                                    <th class="p-2 border-b border-slate-800 text-center">ดาว</th>
+                                    <th class="p-2 border-b border-slate-800 text-center">Challenge</th>
+                                    <th class="p-2 border-b border-slate-800 text-right">คะแนน</th>
+                                </tr>
+                            </thead>
+                            <tbody id="levelScoreTableBody" class="divide-y divide-slate-800/80 bg-slate-950/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: หน้าต่างคู่มือกติกาและสอนเล่น (3 แท็บ + Mini Canvas)
+         ===================================================================== -->
+    <div id="tutorialModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+
+            <div class="px-5 py-3.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🌊</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">คู่มือกติกาและสอนเล่น</h2>
+                        <p class="text-xs text-slate-400">เรียนรู้กติกาโหมดเวลา ตัวแปร A B C D และฟังก์ชันตรีโกณมิติทั้ง 6</p>
+                    </div>
+                </div>
+                <button id="tutorialCloseX" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <!-- แถบเลือกหัวข้อ 3 แท็บ -->
+            <div class="grid grid-cols-3 bg-slate-950/60 border-b border-slate-800 text-xs font-medium">
+                <button type="button" data-tab="0" class="tut-tab py-2.5 px-2 border-b-2 border-cyan-400 text-cyan-300 bg-cyan-500/10 transition cursor-pointer">
+                    1. กติกาและโหมดเวลา
+                </button>
+                <button type="button" data-tab="1" class="tut-tab py-2.5 px-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition cursor-pointer">
+                    2. ตัวแปร A B C D
+                </button>
+                <button type="button" data-tab="2" class="tut-tab py-2.5 px-2 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition cursor-pointer">
+                    3. ควบคุม & 6 ฟังก์ชัน
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3.5 text-sm text-slate-200">
+
+                <!-- แท็บ 1: กติกาและโหมดเวลา -->
+                <div id="tutPanel0" class="tut-panel space-y-3">
+                    <div class="bg-gradient-to-r from-cyan-950/60 to-emerald-950/60 border border-cyan-500/30 rounded-2xl p-3.5">
+                        <h3 class="font-bold text-cyan-300 text-sm sm:text-base mb-1">🎯 เป้าหมายของการเล่น</h3>
+                        <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                            ปรับสมการกราฟตรีโกณมิติให้ยานอวกาศวิ่งจากจุดเริ่มต้น (<span class="font-math text-cyan-300">x = 0</span>) เก็บดาวให้ครบ 3 ดวง และเข้าสู่ <strong class="text-emerald-400">เส้นชัย (<span class="font-math">x = 3π</span>)</strong> ก่อนหมดเวลา
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-2xl">
+                            <div class="text-sm font-bold text-emerald-300 mb-1">⏱️ เวลาจับเวลาในแต่ละโหมด</div>
+                            <p class="text-slate-400 leading-relaxed">
+                                • <strong>Easy (10 ข้อ):</strong> จับเวลา <span class="font-math text-white">02:00</span> นาทีต่อข้อ<br>
+                                • <strong>Medium (10 ข้อ):</strong> จับเวลา <span class="font-math text-white">02:30</span> นาทีต่อข้อ<br>
+                                • <strong>Hard (10 ข้อ):</strong> จับเวลา <span class="font-math text-white">03:00</span> นาทีต่อข้อ<br>
+                                • <strong>Challenge:</strong> 30 ด่านเรียงตามลำดับ (1–30)
+                            </p>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-2xl">
+                            <div class="text-sm font-bold text-rose-300 mb-1">⚡ เส้นกำกับ & สิ่งกีดขวางเคลื่อนที่</div>
+                            <p class="text-slate-400 leading-relaxed">
+                                ใน <span class="font-math text-rose-300">tan, cot, csc, sec</span> เส้นประสีแดงแนวตั้งคือจุดอนันต์ ยานวาร์ปข้ามได้เมื่อกราฟไม่พุ่งชนจุดอนันต์ และในโหมด Hard มีประตูเลเซอร์เคลื่อนที่กับจำกัดจำนวนครั้งปล่อยยาน
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แท็บ 2: รู้จักตัวแปร A B C D พร้อม Mini Canvas ทดลองลากปรับค่าเทียบกับ y = sin(x) -->
+                <div id="tutPanel1" class="tut-panel hidden space-y-3">
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-semibold text-cyan-300">🔬 Mini Canvas ทดลองปรับค่าเทียบกับกราฟมาตรฐาน <span class="font-math text-slate-400">y = sin(x)</span>:</span>
+                            <button type="button" id="sandboxResetBtn" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 cursor-pointer">
+                                รีเซ็ต sin(x)
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2 text-[11px]">
+                            <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                                <div class="flex justify-between font-math font-bold text-cyan-300 mb-1">
+                                    <span>A (สูง)</span><span id="sbValA">1.5</span>
+                                </div>
+                                <input type="range" id="sbSliderA" min="-2.5" max="2.5" step="0.5" value="1.5">
+                            </div>
+                            <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                                <div class="flex justify-between font-math font-bold text-amber-300 mb-1">
+                                    <span>B (ถี่)</span><span id="sbValB">1.0</span>
+                                </div>
+                                <input type="range" id="sbSliderB" min="0.5" max="3.0" step="0.5" value="1.0">
+                            </div>
+                            <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                                <div class="flex justify-between font-math font-bold text-fuchsia-300 mb-1">
+                                    <span>C (เฟส)</span><span id="sbValC">0</span>
+                                </div>
+                                <input type="range" id="sbSliderC" min="-4" max="4" step="1" value="0">
+                            </div>
+                            <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+                                <div class="flex justify-between font-math font-bold text-sky-300 mb-1">
+                                    <span>D (ดิ่ง)</span><span id="sbValD">0.0</span>
+                                </div>
+                                <input type="range" id="sbSliderD" min="-1.5" max="1.5" step="0.5" value="0.0">
+                            </div>
+                        </div>
+
+                        <div class="h-28 w-full bg-slate-900/80 rounded-xl overflow-hidden border border-slate-800 relative">
+                            <canvas id="miniDemoCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5 px-1">
+                            <span>เส้นประเทา: <span class="font-math">y = sin(x)</span> มาตรฐาน</span>
+                            <span class="text-cyan-300 font-math">เส้นฟ้าเรืองแสง: สมการที่คุณกำลังทดลองปรับ</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-950/90 border border-cyan-500/30 p-2.5 rounded-xl">
+                            <span class="font-math font-bold text-cyan-400">A (Amplitude):</span> ความสูงยอดคลื่น (<span class="font-math">|A|</span>) และพลิกกลับหัวเมื่อ <span class="font-math">A &lt; 0</span>
+                        </div>
+                        <div class="bg-slate-950/90 border border-amber-500/30 p-2.5 rounded-xl">
+                            <span class="font-math font-bold text-amber-400">B (Frequency):</span> ความถี่ของคลื่น คาบ <span class="font-math">T = 2π/|B|</span> (หรือ <span class="font-math">π/|B|</span> สำหรับ tan/cot)
+                        </div>
+                        <div class="bg-slate-950/90 border border-fuchsia-500/30 p-2.5 rounded-xl">
+                            <span class="font-math font-bold text-fuchsia-400">C (Phase Shift):</span> เลื่อนกราฟซ้าย-ขวาใน <span class="font-math">(Bx - C)</span>
+                        </div>
+                        <div class="bg-slate-950/90 border border-sky-500/30 p-2.5 rounded-xl">
+                            <span class="font-math font-bold text-sky-400">D (Vertical Shift):</span> เลื่อนเส้นแกนกลางสมดุล <span class="font-math">y = D</span> ขึ้น-ลง
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แท็บ 3: วิธีควบคุม & ฟังก์ชันทั้ง 6 -->
+                <div id="tutPanel2" class="tut-panel hidden space-y-3 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
+                            <h4 class="font-semibold text-white mb-1">📱 มือถือ / แท็บเล็ต / คอมพิวเตอร์</h4>
+                            <p class="text-slate-400 leading-relaxed">ลาก Slider หรือกดปุ่ม <strong class="text-cyan-300">− / +</strong> เพื่อปรับค่าละเอียด ใช้ปุ่ม <strong class="text-white">ย้อนกลับ</strong> หรือ <strong class="text-amber-300">⚡1x / 2x</strong> แล้วกด <strong class="text-emerald-400">ปล่อยยาน</strong> (หรือ <span class="font-math">Spacebar</span>)</p>
+                        </div>
+                        <div class="bg-slate-950/80 border border-slate-800 p-3 rounded-xl">
+                            <h4 class="font-semibold text-white mb-1">🔍 ดูสูตรรายตัวแปรได้ทันที</h4>
+                            <p class="text-slate-400 leading-relaxed">กดปุ่ม <strong class="text-cyan-300">(?)</strong> บนการ์ดตัวแปร <span class="font-math">A, B, C, D</span> แต่ละตัว เพื่อเปิดหน้าต่างอธิบายสูตรและเทคนิคการใช้งาน</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-950 text-cyan-300 font-math">
+                                <tr>
+                                    <th class="p-2 border-b border-slate-800">ฟังก์ชัน</th>
+                                    <th class="p-2 border-b border-slate-800">ความสัมพันธ์</th>
+                                    <th class="p-2 border-b border-slate-800">คาบ</th>
+                                    <th class="p-2 border-b border-slate-800">เส้นกำกับ (Asymptote)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+                                <tr><td class="p-2 font-math font-bold text-emerald-400">sin(θ)</td><td class="p-2">ข้าม/ฉาก</td><td class="p-2 font-math">2π/|B|</td><td class="p-2 text-slate-400">ไม่มี</td></tr>
+                                <tr><td class="p-2 font-math font-bold text-emerald-400">cos(θ)</td><td class="p-2">ชิด/ฉาก</td><td class="p-2 font-math">2π/|B|</td><td class="p-2 text-slate-400">ไม่มี</td></tr>
+                                <tr><td class="p-2 font-math font-bold text-amber-400">tan(θ)</td><td class="p-2 font-math">sin/cos</td><td class="p-2 font-math">π/|B|</td><td class="p-2 text-rose-300 font-math">cos(θ) = 0</td></tr>
+                                <tr><td class="p-2 font-math font-bold text-amber-400">cot(θ)</td><td class="p-2 font-math">cos/sin</td><td class="p-2 font-math">π/|B|</td><td class="p-2 text-rose-300 font-math">sin(θ) = 0</td></tr>
+                                <tr><td class="p-2 font-math font-bold text-fuchsia-400">csc(θ)</td><td class="p-2 font-math">1/sin</td><td class="p-2 font-math">2π/|B|</td><td class="p-2 text-rose-300 font-math">sin(θ) = 0</td></tr>
+                                <tr><td class="p-2 font-math font-bold text-fuchsia-400">sec(θ)</td><td class="p-2 font-math">1/cos</td><td class="p-2 font-math">2π/|B|</td><td class="p-2 text-rose-300 font-math">cos(θ) = 0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="px-5 py-3 bg-slate-950/90 border-t border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex gap-2">
+                    <button id="tutPrevBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer">
+                        ← ก่อนหน้า
+                    </button>
+                    <button id="tutNextBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-medium transition cursor-pointer">
+                        ถัดไป →
+                    </button>
+                </div>
+                <button id="startGameBtn" type="button" class="px-5 py-2 rounded-xl btn-launch text-slate-950 font-bold text-xs sm:text-sm cursor-pointer">
+                    ตกลง / เล่นต่อ 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: หน้าต่างอธิบายตัวแปรรายตัว (Variable Info Modal - ปุ่ม ?)
+         ===================================================================== -->
+    <div id="varDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-cyan-500/50 rounded-2xl p-4 sm:p-5 max-w-md w-full shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span id="varDetailBadge" class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 font-math font-bold flex items-center justify-center">A</span>
+                    <div>
+                        <h4 id="varDetailTitle" class="text-sm sm:text-base font-bold text-white">แอมพลิจูด (A)</h4>
+                        <p id="varDetailSubtitle" class="text-[11px] text-slate-400">ความสูงของคลื่นจากเส้นแกนกลาง</p>
+                    </div>
+                </div>
+                <button id="closeVarDetailBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-2.5 text-xs text-slate-200">
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                    <div class="text-[10px] text-slate-400">ผลกระทบต่อกราฟ:</div>
+                    <p id="varDetailRole" class="leading-relaxed mt-0.5"></p>
+                </div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                    <div class="text-[10px] text-slate-400">สูตรคณิตศาสตร์:</div>
+                    <p id="varDetailFormula" class="font-math text-cyan-300 font-semibold mt-0.5"></p>
+                </div>
+                <div class="bg-indigo-950/50 border border-indigo-500/30 rounded-xl p-2.5">
+                    <div class="text-[10px] text-indigo-300">🎮 เคล็ดลับในเกม:</div>
+                    <p id="varDetailTip" class="text-indigo-100/95 leading-relaxed mt-0.5"></p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสลับดูตัวแปร A / B / C / D ได้โดยตรงในหน้าต่างเดียว -->
+            <div class="grid grid-cols-4 gap-1.5 mt-3.5 pt-3 border-t border-slate-800">
+                <button type="button" data-switch-var="A" class="var-switch-btn py-1.5 rounded-lg bg-slate-800 hover:bg-cyan-500/20 border border-slate-700 text-xs font-math font-bold text-cyan-300 cursor-pointer">A</button>
+                <button type="button" data-switch-var="B" class="var-switch-btn py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500/20 border border-slate-700 text-xs font-math font-bold text-amber-300 cursor-pointer">B</button>
+                <button type="button" data-switch-var="C" class="var-switch-btn py-1.5 rounded-lg bg-slate-800 hover:bg-fuchsia-500/20 border border-slate-700 text-xs font-math font-bold text-fuchsia-300 cursor-pointer">C</button>
+                <button type="button" data-switch-var="D" class="var-switch-btn py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-xs font-math font-bold text-sky-300 cursor-pointer">D</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * 1. ระบบเสียงประกอบ (Web Audio API Synthesizer)
+         * =========================================================================
+         */
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            unlock() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            playTone(freq, type, duration, vol = 0.14, slideFreq = null) {
+                if (this.muted) return;
+                this.unlock();
+                if (!this.ctx) return;
+
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (slideFreq) {
+                        osc.frequency.exponentialRampToValueAtTime(slideFreq, now + duration);
+                    }
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {}
+            }
+
+            playTick() { this.playTone(580, 'sine', 0.04, 0.05); }
+            playLaunch() { this.playTone(230, 'sawtooth', 0.32, 0.12, 700); }
+            playWarp() { this.playTone(440, 'sine', 0.18, 0.1, 880); }
+            playStar(combo = 1) {
+                const base = 587.33 * (1 + (combo - 1) * 0.22);
+                this.playTone(base, 'sine', 0.24, 0.18, base * 1.5);
+            }
+            playCrash() { this.playTone(155, 'sawtooth', 0.4, 0.22, 42); }
+            playWin() {
+                if (this.muted) return;
+                [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+                    setTimeout(() => this.playTone(n, 'triangle', 0.26, 0.16), idx * 80);
+                });
+            }
+        }
+
+        const sfx = new SoundFX();
+
+        /**
+         * =========================================================================
+         * 2. โครงสร้าง 4 โหมด และ 30 ด่าน (Easy 10 ข้อ 02:00, Medium 10 ข้อ 02:30,
+         *    Hard 10 ข้อ 03:00, Challenge 30 ด่านเรียงตามลำดับ 1..30)
+         * =========================================================================
+         */
+        const PI = Math.PI;
+        const X_MIN = 0;
+        const X_MAX = 3 * PI;
+        const Y_RANGE = 4.5;
+
+        const MODES = {
+            easy: {
+                id: 'easy',
+                icon: '🟢',
+                name: 'Easy',
+                fullName: '🟢 โหมด Easy (sin / cos • 02:00 นาที/ข้อ)',
+                desc: '10 ข้อ (จับเวลา 02:00 นาที/ข้อ) — เน้นฟังก์ชัน sin และ cos ปรับตัวแปร A, B, C, D ทีละสเต็ปจนถึงโจทย์ผสม',
+                timeLimit: 120,
+                range: [0, 9]
+            },
+            medium: {
+                id: 'medium',
+                icon: '🟡',
+                name: 'Medium',
+                fullName: '🟡 โหมด Medium (tan / cot / csc / sec • 02:30 นาที/ข้อ)',
+                desc: '10 ข้อ (จับเวลา 02:30 นาที/ข้อ) — เน้นฟังก์ชัน tan, cot, csc, sec มีเส้นกำกับแนวดิ่ง (Asymptote) และวาร์ปข้ามเส้นกำกับได้หากไม่ชนจุดอนันต์',
+                timeLimit: 150,
+                range: [10, 19]
+            },
+            hard: {
+                id: 'hard',
+                icon: '🔴',
+                name: 'Hard',
+                fullName: '🔴 โหมด Hard (รวม 6 ฟังก์ชัน & อุปสรรคเคลื่อนที่ • 03:00 นาที/ข้อ)',
+                desc: '10 ข้อ (จับเวลา 03:00 นาที/ข้อ) — รวมครบทั้ง 6 ฟังก์ชัน พร้อมสิ่งกีดขวางเคลื่อนที่และจำกัดจำนวนครั้งการปล่อยยาน',
+                timeLimit: 180,
+                range: [20, 29]
+            },
+            challenge: {
+                id: 'challenge',
+                icon: '🏆',
+                name: 'Challenge',
+                fullName: '🏆 โหมด Challenge (30 ด่านเรียงตามลำดับ 1–30)',
+                desc: 'ตะลุยต่อเนื่องตั้งแต่ข้อ 1 ถึงข้อ 30 (1–10 Easy [02:00], 11–20 Medium [02:30], 21–30 Hard [03:00]) เล่นตามลำดับและบันทึกสถิติแยกจากโหมดอิสระ',
+                timeLimit: null,
+                range: [0, 29]
+            }
+        };
+
+        const LEVELS = [
+            // ================= โหมด EASY (ข้อ 1 - 10 | 02:00 นาที) =================
+            {
+                id: 1, mode: 'easy', modeNum: 1, func: "sin",
+                title: "ข้อที่ 1: แอมพลิจูดพื้นฐาน (A)",
+                desc: "ปรับค่า A เพื่อยืดความสูงของคลื่น sin ให้แตะดาวทั้ง 3 ดวงและผ่านประตูเลเซอร์",
+                unlocked: { A: true, B: false, C: false, D: false },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: 2.0, gapHeight: 1.5 }, { x: (3 * PI) / 2, gapCenterY: -2.0, gapHeight: 1.5 }],
+                stars: [{ x: PI / 2, y: 2.0 }, { x: (3 * PI) / 2, y: -2.0 }, { x: (5 * PI) / 2, y: 2.0 }],
+                goalY: 0.0,
+                hint: "ที่ x = π/2 ดาวอยู่สูงระดับ y = 2.0 ลองปรับแอมพลิจูด A = 2.0 เพื่อยืดคลื่นให้แตะดาวพอดีครับ"
+            },
+            {
+                id: 2, mode: 'easy', modeNum: 2, func: "sin",
+                title: "ข้อที่ 2: แอมพลิจูดติดลบ (A < 0)",
+                desc: "เมื่อค่า A ติดลบ กราฟจะพลิกกลับหัว! ปรับค่า A ให้คลื่นมุดลงล่างก่อน",
+                unlocked: { A: true, B: false, C: false, D: false },
+                initial: { A: 1.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: -2.5, gapHeight: 1.5 }, { x: (3 * PI) / 2, gapCenterY: 2.5, gapHeight: 1.5 }],
+                stars: [{ x: PI / 2, y: -2.5 }, { x: (3 * PI) / 2, y: 2.5 }, { x: (5 * PI) / 2, y: -2.5 }],
+                goalY: 0.0,
+                hint: "ดาวดวงแรกที่ x = π/2 อยู่ด้านล่างที่ y = -2.5 ลองเลื่อนค่า A ไปฝั่งติดลบที่ A = -2.5 ครับ"
+            },
+            {
+                id: 3, mode: 'easy', modeNum: 3, func: "sin",
+                title: "ข้อที่ 3: การเลื่อนแนวดิ่ง (D)",
+                desc: "ปลดล็อกตัวแปร D! ยกเส้นแกนกลางสมดุลขึ้นเหนือแกน X",
+                unlocked: { A: false, B: false, C: false, D: true },
+                initial: { A: 1.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: 3.0, gapHeight: 1.45 }, { x: (3 * PI) / 2, gapCenterY: 0.0, gapHeight: 1.45 }],
+                stars: [{ x: PI / 2, y: 3.0 }, { x: PI, y: 1.5 }, { x: (5 * PI) / 2, y: 3.0 }],
+                goalY: 1.5,
+                hint: "ประตูมิติเส้นชัยและดาวดวงที่สอง (x = π) อยู่ที่ระดับ y = 1.5 ให้ยกแกนกลางขึ้นที่ D = 1.5 ครับ"
+            },
+            {
+                id: 4, mode: 'easy', modeNum: 4, func: "sin",
+                title: "ข้อที่ 4: ความถี่และคาบ (B)",
+                desc: "ปลดล็อกตัวแปร B! บีบคลื่นให้ถี่ขึ้นเป็น 2 เท่า (คาบ T = 2π / B)",
+                unlocked: { A: false, B: true, C: false, D: false },
+                initial: { A: 2.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 4, gapCenterY: 2.0, gapHeight: 1.4 }, { x: (3 * PI) / 4, gapCenterY: -2.0, gapHeight: 1.4 }, { x: (7 * PI) / 4, gapCenterY: -2.0, gapHeight: 1.4 }],
+                stars: [{ x: PI / 4, y: 2.0 }, { x: (5 * PI) / 4, y: 2.0 }, { x: (9 * PI) / 4, y: 2.0 }],
+                goalY: 0.0,
+                hint: "คลื่นขึ้นถึงยอดสูงสุดที่ x = π/4 แปลว่า 1 รอบคลื่นยาวเพียง π จาก T = 2π/B จะได้ B = 2.0 ครับ"
+            },
+            {
+                id: 5, mode: 'easy', modeNum: 5, func: "sin",
+                title: "ข้อที่ 5: การเลื่อนเฟส (C)",
+                desc: "ปลดล็อกตัวแปร C! เลื่อนยอดคลื่นไปทางขวาให้ตรงกับช่องเลเซอร์",
+                unlocked: { A: false, B: false, C: true, D: false },
+                initial: { A: 2.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI, gapCenterY: 2.0, gapHeight: 1.4 }, { x: 2 * PI, gapCenterY: -2.0, gapHeight: 1.4 }],
+                stars: [{ x: PI, y: 2.0 }, { x: 2 * PI, y: -2.0 }, { x: 3 * PI, y: 2.0 }],
+                goalY: 2.0,
+                hint: "ยอดคลื่นถูกเลื่อนไปทางขวาจาก π/2 ไปอยู่ที่ x = π (เลื่อนขวาไป +π/2) ลองปรับ C = π/2 ครับ"
+            },
+            {
+                id: 6, mode: 'easy', modeNum: 6, func: "sin",
+                title: "ข้อที่ 6: โจทย์ผสมฟังก์ชัน sin",
+                desc: "ประยุกต์ใช้ครบทั้ง 4 ตัวแปร A, B, C, D ในสมการ sine!",
+                unlocked: { A: true, B: true, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: 2.5, gapHeight: 1.4 }, { x: PI, gapCenterY: -0.5, gapHeight: 1.4 }, { x: (3 * PI) / 2, gapCenterY: 2.5, gapHeight: 1.4 }],
+                stars: [{ x: PI / 2, y: 2.5 }, { x: PI, y: -0.5 }, { x: (5 * PI) / 2, y: 2.5 }],
+                goalY: -0.5,
+                hint: "จุดสูงสุด 2.5 และต่ำสุด -0.5 (ได้ D = 1.0, A = 1.5) คาบกว้าง π (B = 2.0) และเลื่อนเฟสขวา C = π/2 ครับ"
+            },
+            {
+                id: 7, mode: 'easy', modeNum: 7, func: "cos",
+                title: "ข้อที่ 7: ทำความรู้จัก Cosine",
+                desc: "ฟังก์ชันเปลี่ยนเป็น cos(x)! สังเกตว่ากราฟ cos เริ่มต้นจากจุดสูงสุดที่ x = 0",
+                unlocked: { A: true, B: false, C: false, D: false },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI, gapCenterY: -2.5, gapHeight: 1.5 }, { x: 2 * PI, gapCenterY: 2.5, gapHeight: 1.5 }],
+                stars: [{ x: 0.15, y: 2.5 }, { x: PI, y: -2.5 }, { x: 2 * PI, y: 2.5 }],
+                goalY: -2.5,
+                hint: "ที่ x = 0 ค่า cos(0) = 1 ดาวดวงแรกอยู่สูงที่ y = 2.5 ปรับแอมพลิจูด A = 2.5 ได้เลยครับ"
+            },
+            {
+                id: 8, mode: 'easy', modeNum: 8, func: "cos",
+                title: "ข้อที่ 8: Cosine เลื่อนแนวดิ่ง",
+                desc: "ปรับความสูง A และแกนกลาง D ของกราฟ Cosine ให้ลอดช่องเลเซอร์",
+                unlocked: { A: true, B: false, C: false, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: -1.0, gapHeight: 1.45 }, { x: PI, gapCenterY: -3.0, gapHeight: 1.45 }],
+                stars: [{ x: 0.15, y: 1.0 }, { x: PI, y: -3.0 }, { x: 2 * PI, y: 1.0 }],
+                goalY: -3.0,
+                hint: "ยอดบนอยู่ที่ y = 1.0 และยอดล่างอยู่ที่ y = -3.0 กึ่งกลางคือ D = -1.0 และความสูง A = 2.0 ครับ"
+            },
+            {
+                id: 9, mode: 'easy', modeNum: 9, func: "cos",
+                title: "ข้อที่ 9: ความถี่ของ Cosine",
+                desc: "ปรับความถี่ B ของกราฟ cos ให้กระเพื่อมรับดาวทั้ง 3 ดวง",
+                unlocked: { A: false, B: true, C: false, D: true },
+                initial: { A: 1.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: -1.0, gapHeight: 1.4 }, { x: PI, gapCenterY: 2.0, gapHeight: 1.4 }, { x: 2 * PI, gapCenterY: 2.0, gapHeight: 1.4 }],
+                stars: [{ x: PI / 2, y: -1.0 }, { x: PI, y: 2.0 }, { x: (5 * PI) / 2, y: -1.0 }],
+                goalY: 2.0,
+                hint: "เส้นชัยที่ x = 3π และจุดที่ x = π อยู่ที่ y = 2.0 ส่วน x = π/2 อยู่ที่ y = -1.0 (D = 0.5, B = 2.0) ครับ"
+            },
+            {
+                id: 10, mode: 'easy', modeNum: 10, func: "cos",
+                title: "ข้อที่ 10: โจทย์ผสมโหมด Easy",
+                desc: "รวมทุกตัวแปรของฟังก์ชัน Cosine ผ่านด่านสุดท้ายของโหมด Easy!",
+                unlocked: { A: true, B: true, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: 1.0, gapHeight: 1.4 }, { x: PI, gapCenterY: -2.0, gapHeight: 1.4 }, { x: (3 * PI) / 2, gapCenterY: 1.0, gapHeight: 1.4 }],
+                stars: [{ x: PI / 2, y: 1.0 }, { x: PI, y: -2.0 }, { x: (5 * PI) / 2, y: 1.0 }],
+                goalY: 1.0,
+                hint: "ยอดบน 1.0 และยอดล่าง -2.0 (D = -0.5, A = 1.5) ความถี่ B = 2.0 และเลื่อนเฟส C = π (หรือใช้ A = -1.5, C = 0 ก็ได้!)"
+            },
+
+            // ================= โหมด MEDIUM (ข้อ 11 - 20 | 02:30 นาที) =================
+            {
+                id: 11, mode: 'medium', modeNum: 1, func: "tan",
+                title: "ข้อที่ 1: รู้จักกราฟ Tangent (tan)",
+                desc: "เส้นประสีแดงแนวตั้งคือเส้นกำกับอนันต์ ยานจะวาร์ปข้ามเส้นประได้เมื่อกราฟวิ่งพ้นขอบบน-ล่าง!",
+                unlocked: { A: true, B: false, C: false, D: false },
+                initial: { A: 0.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 4, gapCenterY: 1.5, gapHeight: 1.6 }, { x: (5 * PI) / 4, gapCenterY: 1.5, gapHeight: 1.6 }],
+                stars: [{ x: PI / 4, y: 1.5 }, { x: (5 * PI) / 4, y: 1.5 }, { x: (9 * PI) / 4, y: 1.5 }],
+                goalY: 0.0,
+                hint: "ที่ x = π/4 ค่า tan(π/4) = 1 ดาวอยู่ที่ความสูง y = 1.5 ลองปรับ A = 1.5 เพื่อให้เส้นกราฟผ่านกลางดาวครับ"
+            },
+            {
+                id: 12, mode: 'medium', modeNum: 2, func: "tan",
+                title: "ข้อที่ 2: เลื่อนแนวดิ่งกราฟ tan",
+                desc: "ยกกราฟ tan ขึ้นด้วยตัวแปร D เพื่อเก็บดาวที่สูงขึ้นและเข้าประตูมิติ",
+                unlocked: { A: true, B: false, C: false, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 4, gapCenterY: 2.5, gapHeight: 1.6 }, { x: 2 * PI, gapCenterY: 1.5, gapHeight: 1.6 }],
+                stars: [{ x: PI / 4, y: 2.5 }, { x: PI, y: 1.5 }, { x: (9 * PI) / 4, y: 2.5 }],
+                goalY: 1.5,
+                hint: "เส้นชัยที่ x = 3π และจุดตัดแกนของ tan ที่ x = π อยู่ที่ระดับ y = 1.5 ปรับ D = 1.5 และ A = 1.0 ครับ"
+            },
+            {
+                id: 13, mode: 'medium', modeNum: 3, func: "tan",
+                title: "ข้อที่ 3: คาบของกราฟ tan (T = π / B)",
+                desc: "กราฟ tan มีคาบมาตรฐานคือ π ปรับ B = 2.0 เพื่อบีบคาบให้สั้นลงเหลือ π/2!",
+                unlocked: { A: false, B: true, C: false, D: false },
+                initial: { A: 1.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 8, gapCenterY: 1.5, gapHeight: 1.6 }, { x: (5 * PI) / 8, gapCenterY: 1.5, gapHeight: 1.6 }],
+                stars: [{ x: PI / 8, y: 1.5 }, { x: (5 * PI) / 8, y: 1.5 }, { x: (17 * PI) / 8, y: 1.5 }],
+                goalY: 0.0,
+                hint: "สังเกตเส้นกำกับสีแดงอยู่ถี่ขึ้นทุกๆ π/2 แสดงว่าคาบสั้นลงเหลือ π/2 จากสูตร T = π/B จะได้ B = 2.0 ครับ"
+            },
+            {
+                id: 14, mode: 'medium', modeNum: 4, func: "cot",
+                title: "ข้อที่ 4: กราฟ Cotangent (cot)",
+                desc: "เปลี่ยนเป็นฟังก์ชัน cot(x) = cos(x)/sin(x) กราฟลาดลงจากซ้ายไปขวา และมีเส้นกำกับที่ 0, π, 2π, 3π!",
+                unlocked: { A: true, B: false, C: true, D: false },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: (3 * PI) / 4, gapCenterY: 1.5, gapHeight: 1.6 }, { x: (7 * PI) / 4, gapCenterY: 1.5, gapHeight: 1.6 }],
+                stars: [{ x: (3 * PI) / 4, y: 1.5 }, { x: (7 * PI) / 4, y: 1.5 }, { x: (11 * PI) / 4, y: 1.5 }],
+                goalY: 0.0,
+                hint: "ตอนนี้ที่จุดปล่อยยาน x = 0 เป็นเส้นกำกับสีแดง! ต้องเลื่อนเฟส C = π/2 เพื่อขยับเส้นกำกับหนีจุดปล่อยยาน และปรับ A = 1.5 ครับ"
+            },
+            {
+                id: 15, mode: 'medium', modeNum: 5, func: "cot",
+                title: "ข้อที่ 5: โจทย์ผสม tan และ cot",
+                desc: "ควบคุมกราฟ cot หลบเส้นกำกับอนันต์และเก็บดาวให้ครบทั้ง 3 ดวง",
+                unlocked: { A: true, B: false, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: (3 * PI) / 4, gapCenterY: 0.0, gapHeight: 1.6 }, { x: (5 * PI) / 4, gapCenterY: -2.0, gapHeight: 1.6 }],
+                stars: [{ x: (3 * PI) / 4, y: 0.0 }, { x: (5 * PI) / 4, y: -2.0 }, { x: (11 * PI) / 4, y: 0.0 }],
+                goalY: -1.0,
+                hint: "เลื่อนเฟส C = π/2 เพื่อหนีเส้นกำกับที่ x = 0 และลดระดับแกนกลางลงที่ D = -1.0 (A = 1.0) ครับ"
+            },
+            {
+                id: 16, mode: 'medium', modeNum: 6, func: "csc",
+                title: "ข้อที่ 6: รู้จัก Cosecant (csc)",
+                desc: "csc(θ) = 1 / sin(θ) กราฟจะเป็นโค้งรูปตัวยู (U) หงายและคว่ำสลับกัน ยานวาร์ปข้ามเส้นกำกับเมื่อพ้นขอบจอ",
+                unlocked: { A: true, B: false, C: true, D: false },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI, gapCenterY: 1.5, gapHeight: 1.6 }, { x: 2 * PI, gapCenterY: -1.5, gapHeight: 1.6 }],
+                stars: [{ x: PI, y: 1.5 }, { x: 2 * PI, y: -1.5 }, { x: 3 * PI, y: 1.5 }],
+                goalY: 1.5,
+                hint: "ปรับเฟส C = π/2 เพื่อให้จุดเริ่มต้น x = 0 ไม่ชนเส้นกำกับ จากนั้นปรับ A = 1.5 ให้ก้นโค้ง U แตะดาวพอดีครับ"
+            },
+            {
+                id: 17, mode: 'medium', modeNum: 7, func: "csc",
+                title: "ข้อที่ 7: เลื่อนแนวดิ่งกราฟ csc",
+                desc: "ขยับระยะห่างระหว่างโค้งบน-ล่างของ csc ด้วย A และเลื่อนขึ้น-ลงด้วย D",
+                unlocked: { A: true, B: false, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 2, D: 0.0 },
+                gates: [{ x: PI, gapCenterY: 2.0, gapHeight: 1.5 }, { x: 2 * PI, gapCenterY: 0.0, gapHeight: 1.5 }],
+                stars: [{ x: PI, y: 2.0 }, { x: 2 * PI, y: 0.0 }, { x: 3 * PI, y: 2.0 }],
+                goalY: 2.0,
+                hint: "ก้นโค้ง U หงายอยู่ที่ y = 2.0 และยอดโค้ง U คว่ำอยู่ที่ y = 0.0 กึ่งกลางคือ D = 1.0 และ A = 1.0 ครับ"
+            },
+            {
+                id: 18, mode: 'medium', modeNum: 8, func: "sec",
+                title: "ข้อที่ 8: รู้จัก Secant (sec)",
+                desc: "sec(θ) = 1 / cos(θ) เริ่มต้นที่จุดต่ำสุดของโค้งหงายเมื่อ x = 0!",
+                unlocked: { A: true, B: false, C: false, D: false },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI, gapCenterY: -2.0, gapHeight: 1.6 }, { x: 2 * PI, gapCenterY: 2.0, gapHeight: 1.6 }],
+                stars: [{ x: 0.15, y: 2.0 }, { x: PI, y: -2.0 }, { x: 2 * PI, y: 2.0 }],
+                goalY: -2.0,
+                hint: "ที่ x = 0 ดาวอยู่ที่ระดับ y = 2.0 และที่ x = π ดาวอยู่ที่ y = -2.0 ปรับ A = 2.0 ได้ทันทีครับ"
+            },
+            {
+                id: 19, mode: 'medium', modeNum: 9, func: "sec",
+                title: "ข้อที่ 9: ความถี่ของ Secant",
+                desc: "เพิ่มความถี่ B ของกราฟ sec เพื่อสร้างโค้งรูปตัว U 3 ชุด",
+                unlocked: { A: true, B: true, C: false, D: false },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: -1.5, gapHeight: 1.5 }, { x: PI, gapCenterY: 1.5, gapHeight: 1.5 }, { x: 2 * PI, gapCenterY: 1.5, gapHeight: 1.5 }],
+                stars: [{ x: PI / 2, y: -1.5 }, { x: PI, y: 1.5 }, { x: 2 * PI, y: 1.5 }],
+                goalY: 1.5,
+                hint: "โค้งคว่ำลงมาที่ x = π/2 และหงายขึ้นที่ x = π แปลว่าความถี่เพิ่มขึ้นเป็น B = 2.0 และปรับ A = 1.5 ครับ"
+            },
+            {
+                id: 20, mode: 'medium', modeNum: 10, func: "sec",
+                title: "ข้อที่ 10: โจทย์ผสมโหมด Medium",
+                desc: "รวมทักษะ A, B, D ในกราฟ Secant เพื่อผ่านด่านสุดท้ายของโหมด Medium!",
+                unlocked: { A: true, B: true, C: false, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: -1.5, gapHeight: 1.5 }, { x: PI, gapCenterY: 0.5, gapHeight: 1.5 }, { x: (3 * PI) / 2, gapCenterY: -1.5, gapHeight: 1.5 }],
+                stars: [{ x: PI / 2, y: -1.5 }, { x: PI, y: 0.5 }, { x: (5 * PI) / 2, y: -1.5 }],
+                goalY: 0.5,
+                hint: "ก้นโค้งบนอยู่ที่ 0.5 ยอดโค้งล่างอยู่ที่ -1.5 (ได้ D = -0.5, A = 1.0) และความถี่ B = 2.0 ครับ"
+            },
+
+            // ================= โหมด HARD (ข้อ 21 - 30 | 03:00 นาที) =================
+            {
+                id: 21, mode: 'hard', modeNum: 1, func: "sin",
+                title: "ข้อที่ 1: ประตูเลเซอร์เคลื่อนที่!",
+                desc: "ช่องปลอดภัยสีเขียวจะเลื่อนขึ้น-ลงตามจังหวะเวลา เล็งเส้นประให้ตรงกับดาวทั้ง 3 ดวง!",
+                unlocked: { A: true, B: false, C: false, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI / 2, gapCenterY: 2.5, gapHeight: 1.7, moveAmp: 0.7, moveFreq: 2.2 },
+                    { x: (3 * PI) / 2, gapCenterY: -1.5, gapHeight: 1.7, moveAmp: 0.7, moveFreq: 2.2 }
+                ],
+                stars: [{ x: PI / 2, y: 2.5 }, { x: PI, y: 0.5 }, { x: (5 * PI) / 2, y: 2.5 }],
+                goalY: 0.5,
+                hint: "ตำแหน่งดาวอยู่นิ่งเสมอ! ปรับ A = 2.0 และ D = 0.5 ให้เส้นประผ่านกลางดาว แล้วกะจังหวะปล่อยยานตอนประตูเลื่อนมาตรงช่องครับ"
+            },
+            {
+                id: 22, mode: 'hard', modeNum: 2, func: "cos",
+                title: "ข้อที่ 2: จังหวะคลื่น Cosine",
+                desc: "ประตูเลเซอร์ขยับสลับจังหวะ พร้อมจำกัดการปล่อยยานสูงสุด 4 ครั้ง!",
+                maxAttempts: 4,
+                unlocked: { A: true, B: true, C: false, D: false },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI / 2, gapCenterY: -2.0, gapHeight: 1.7, moveAmp: 0.65, moveFreq: 2.0 },
+                    { x: PI, gapCenterY: 2.0, gapHeight: 1.7, moveAmp: 0.65, moveFreq: 2.0 }
+                ],
+                stars: [{ x: PI / 2, y: -2.0 }, { x: PI, y: 2.0 }, { x: 2 * PI, y: 2.0 }],
+                goalY: 2.0,
+                hint: "เล็งสมการ A = 2.0, B = 2.0 ให้เส้นประพาดผ่านดาวทุกดวงก่อนกดปล่อยยานเพื่อประหยัดจำนวนครั้งครับ"
+            },
+            {
+                id: 23, mode: 'hard', modeNum: 3, func: "sin",
+                title: "ข้อที่ 3: ฝ่าดงเลเซอร์เลื่อนเฟส",
+                desc: "ปรับทั้ง A, B, C, D ผ่านประตูเคลื่อนที่ และจำกัดการปล่อยยาน 4 ครั้ง",
+                maxAttempts: 4,
+                unlocked: { A: true, B: true, C: true, D: true },
+                initial: { A: 1.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI, gapCenterY: -0.5, gapHeight: 1.7, moveAmp: 0.6, moveFreq: 2.4 },
+                    { x: 2 * PI, gapCenterY: 2.5, gapHeight: 1.7, moveAmp: 0.6, moveFreq: 2.4 }
+                ],
+                stars: [{ x: 0.15, y: 2.5 }, { x: PI, y: -0.5 }, { x: 2 * PI, y: 2.5 }],
+                goalY: -0.5,
+                hint: "ที่ x = 0 ยานเริ่มที่ 2.5 และลดลงเหลือ -0.5 ที่ x = π ลองปรับ D = 1.0, A = 1.5 และเลื่อนเฟสซ้าย C = -π/2 ครับ"
+            },
+            {
+                id: 24, mode: 'hard', modeNum: 4, func: "tan",
+                title: "ข้อที่ 4: วาร์ปข้ามเส้นกำกับเคลื่อนที่",
+                desc: "ใช้กราฟ tan หลบทั้งเส้นกำกับอนันต์และประตูเลเซอร์เคลื่อนที่!",
+                maxAttempts: 4,
+                unlocked: { A: true, B: false, C: false, D: true },
+                initial: { A: 0.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI / 4, gapCenterY: 1.0, gapHeight: 1.7, moveAmp: 0.6, moveFreq: 2.0 },
+                    { x: (5 * PI) / 4, gapCenterY: 1.0, gapHeight: 1.7, moveAmp: 0.6, moveFreq: 2.0 }
+                ],
+                stars: [{ x: PI / 4, y: 1.0 }, { x: PI, y: -0.5 }, { x: (9 * PI) / 4, y: 1.0 }],
+                goalY: -0.5,
+                hint: "เส้นชัยอยู่ที่ -0.5 และดาวที่ x = π/4 อยู่ที่ 1.0 ปรับ D = -0.5 และ A = 1.5 ครับ"
+            },
+            {
+                id: 25, mode: 'hard', modeNum: 5, func: "sec",
+                title: "ข้อที่ 5: โค้ง Secant ฝ่าอุปสรรค",
+                desc: "ควบคุมกราฟ sec ผ่านประตูเลเซอร์เคลื่อนที่ภายใน 3 ครั้ง!",
+                maxAttempts: 3,
+                unlocked: { A: true, B: false, C: false, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI, gapCenterY: -1.0, gapHeight: 1.7, moveAmp: 0.6, moveFreq: 2.0 },
+                    { x: 2 * PI, gapCenterY: 2.0, gapHeight: 1.7, moveAmp: 0.6, moveFreq: 2.0 }
+                ],
+                stars: [{ x: 0.15, y: 2.0 }, { x: PI, y: -1.0 }, { x: 2 * PI, y: 2.0 }],
+                goalY: -1.0,
+                hint: "กึ่งกลางระหว่าง 2.0 กับ -1.0 คือ D = 0.5 และระยะห่างจากแกนกลางคือ A = 1.5 ครับ"
+            },
+            {
+                id: 26, mode: 'hard', modeNum: 6, func: "cos",
+                title: "ข้อที่ 6: เอกลักษณ์เฟส sin กับ cos",
+                desc: "ปรับสมการ cos(x - C) ให้ซ้อนทับเส้นทางคลื่น sine ผ่าน 2 ประตูเลเซอร์",
+                maxAttempts: 3,
+                unlocked: { A: true, B: false, C: true, D: false },
+                initial: { A: 1.5, B: 1.0, C: 0, D: 0.0 },
+                gates: [{ x: PI / 2, gapCenterY: 2.0, gapHeight: 1.45 }, { x: (3 * PI) / 2, gapCenterY: -2.0, gapHeight: 1.45 }],
+                stars: [{ x: PI / 2, y: 2.0 }, { x: (3 * PI) / 2, y: -2.0 }, { x: (5 * PI) / 2, y: 2.0 }],
+                goalY: 0.0,
+                hint: "เลื่อนกราฟ cos ไปทางขวาเป็นระยะ C = π/2 และปรับความสูง A = 2.0 กราฟจะกลายเป็นคลื่น sine พอดีครับ"
+            },
+            {
+                id: 27, mode: 'hard', modeNum: 7, func: "sin",
+                title: "ข้อที่ 7: คลื่นความถี่สูง (Boss I)",
+                desc: "คำนวณสมการ sin ให้แม่นยำและปล่อยยานให้ผ่าน 3 ประตูภายใน 3 ครั้ง!",
+                maxAttempts: 3,
+                unlocked: { A: true, B: true, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI / 4, gapCenterY: 1.0, gapHeight: 1.45 },
+                    { x: (3 * PI) / 4, gapCenterY: -3.0, gapHeight: 1.45 },
+                    { x: (5 * PI) / 4, gapCenterY: 1.0, gapHeight: 1.45 }
+                ],
+                stars: [{ x: PI / 4, y: 1.0 }, { x: (3 * PI) / 4, y: -3.0 }, { x: (9 * PI) / 4, y: 1.0 }],
+                goalY: -1.0,
+                hint: "ยอดบน 1.0 ยอดล่าง -3.0 (D = -1.0, A = 2.0) คาบกว้าง π (B = 2.0) ไม่ต้องเลื่อนเฟส (C = 0) ครับ!"
+            },
+            {
+                id: 28, mode: 'hard', modeNum: 8, func: "cos",
+                title: "ข้อที่ 8: คลื่นความเร็วแสง (Boss II)",
+                desc: "พิชิตด่าน Cosine พร้อมประตูเลเซอร์ขยับได้ภายใน 3 ครั้ง!",
+                maxAttempts: 3,
+                unlocked: { A: true, B: true, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI / 2, gapCenterY: 3.0, gapHeight: 1.65, moveAmp: 0.55, moveFreq: 2.0 },
+                    { x: (3 * PI) / 2, gapCenterY: -1.0, gapHeight: 1.65, moveAmp: 0.55, moveFreq: 2.0 }
+                ],
+                stars: [{ x: PI / 2, y: 3.0 }, { x: (3 * PI) / 2, y: -1.0 }, { x: (5 * PI) / 2, y: 3.0 }],
+                goalY: 1.0,
+                hint: "เส้นชัยอยู่ที่ 1.0 (D = 1.0) ยอดบน 3.0 ยอดล่าง -1.0 (A = 2.0) และเลื่อนเฟสขวา C = π/2 ครับ"
+            },
+            {
+                id: 29, mode: 'hard', modeNum: 9, func: "cot",
+                title: "ข้อที่ 9: มิติอนันต์ (Boss III)",
+                desc: "ควบคุมกราฟ cot ฝ่าเส้นกำกับอนันต์และประตูเลเซอร์ภายใน 3 ครั้ง!",
+                maxAttempts: 3,
+                unlocked: { A: true, B: true, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: (3 * PI) / 4, gapCenterY: 2.0, gapHeight: 1.6 },
+                    { x: (7 * PI) / 4, gapCenterY: 2.0, gapHeight: 1.6 }
+                ],
+                stars: [{ x: (3 * PI) / 4, y: 2.0 }, { x: (7 * PI) / 4, y: 2.0 }, { x: (11 * PI) / 4, y: 2.0 }],
+                goalY: 0.5,
+                hint: "เลื่อนเฟส C = π/2 เพื่อหนีเส้นกำกับที่ x = 0 ยกแกนกลาง D = 0.5 และปรับ A = 1.5 ครับ"
+            },
+            {
+                id: 30, mode: 'hard', modeNum: 10, func: "csc",
+                title: "ข้อที่ 10: จ้าวจักรวาลตรีโกณมิติ (Final Boss)",
+                desc: "บททดสอบสุดท้าย! นำร่องกราฟ csc ฝ่าประตูเคลื่อนที่และเก็บดาวทั้ง 3 ดวง!",
+                maxAttempts: 3,
+                unlocked: { A: true, B: true, C: true, D: true },
+                initial: { A: 1.0, B: 1.0, C: 0, D: 0.0 },
+                gates: [
+                    { x: PI, gapCenterY: 1.0, gapHeight: 1.65, moveAmp: 0.5, moveFreq: 2.0 },
+                    { x: 2 * PI, gapCenterY: -2.0, gapHeight: 1.65, moveAmp: 0.5, moveFreq: 2.0 }
+                ],
+                stars: [{ x: PI, y: 1.0 }, { x: 2 * PI, y: -2.0 }, { x: 3 * PI, y: 1.0 }],
+                goalY: 1.0,
+                hint: "เลื่อนเฟส C = π/2 เพื่อหนีเส้นกำกับที่ x = 0 ก้นโค้งบนอยู่ที่ 1.0 และยอดโค้งล่างอยู่ที่ -2.0 (D = -0.5, A = 1.5) ครับ!"
+            }
+        ];
+
+        /**
+         * =========================================================================
+         * 3. สถานะของเกมและระบบบันทึกความคืบหน้าปลอดภัย (localStorage + try/catch)
+         * =========================================================================
+         */
+        let currentMode = 'easy';        // โหมดที่กำลังเล่นอยู่จริงบนหน้าจอ
+        let modalSelectedMode = 'easy';   // โหมดที่กำลังเลือกดูในหน้าต่างแผนที่ด่าน
+        let currentLevelIdx = 0;
+
+        let practiceStars = new Array(LEVELS.length).fill(0);
+        let challengeStars = new Array(LEVELS.length).fill(0);
+        let challengeTimes = new Array(LEVELS.length).fill(0);
+        let teacherUnlockedAll = false;
+
+        let gameState = 'EDIT'; // 'EDIT', 'FLYING', 'CRASHED', 'WON'
+        let showMathAnnotations = true;
+        let speedMultiplier = 1;
+
+        let remainingAttempts = null;
+        let remainingTime = 120;
+        let currentLevelTimeLimit = 120;
+        let timerInterval = null;
+
+        function loadSavedProgress() {
+            try {
+                const rawP = localStorage.getItem('wave_rider_adv_practice_stars');
+                if (rawP) {
+                    const p = JSON.parse(rawP);
+                    if (Array.isArray(p) && p.length === LEVELS.length) practiceStars = p.map(n => Number(n) || 0);
+                }
+                const rawC = localStorage.getItem('wave_rider_adv_challenge_stars');
+                if (rawC) {
+                    const c = JSON.parse(rawC);
+                    if (Array.isArray(c) && c.length === LEVELS.length) challengeStars = c.map(n => Number(n) || 0);
+                }
+                const rawT = localStorage.getItem('wave_rider_adv_challenge_times');
+                if (rawT) {
+                    const t = JSON.parse(rawT);
+                    if (Array.isArray(t) && t.length === LEVELS.length) challengeTimes = t.map(n => Number(n) || 0);
+                }
+            } catch (e) {}
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('wave_rider_adv_practice_stars', JSON.stringify(practiceStars));
+                localStorage.setItem('wave_rider_adv_challenge_stars', JSON.stringify(challengeStars));
+                localStorage.setItem('wave_rider_adv_challenge_times', JSON.stringify(challengeTimes));
+            } catch (e) {}
+            updateTotalStarsDisplay();
+        }
+
+        function resetAllProgressData() {
+            practiceStars = new Array(LEVELS.length).fill(0);
+            challengeStars = new Array(LEVELS.length).fill(0);
+            challengeTimes = new Array(LEVELS.length).fill(0);
+            teacherUnlockedAll = false;
+            saveProgress();
+            loadLevel(MODES[currentMode].range[0], false);
+        }
+
+        loadSavedProgress();
+
+        function updateTotalStarsDisplay() {
+            const [startIdx, endIdx] = MODES[currentMode].range;
+            const arr = currentMode === 'challenge' ? challengeStars : practiceStars;
+            let sum = 0;
+            for (let i = startIdx; i <= endIdx; i++) sum += arr[i];
+            document.getElementById('totalStarsBadge').textContent = sum;
+        }
+
+        let params = { A: 1.0, B: 1.0, C_steps: 0, D: 0.0 };
+        let undoStack = [];
+
+        function pushUndoState() {
+            undoStack.push({ ...params });
+            if (undoStack.length > 15) undoStack.shift();
+            document.getElementById('undoBtn').disabled = undoStack.length === 0 || gameState !== 'EDIT';
+        }
+
+        const VARIABLE_GUIDE = {
+            A: {
+                badge: "A",
+                badgeClass: "w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 font-math font-bold flex items-center justify-center",
+                title: "แอมพลิจูด / ตัวคูณแนวตั้ง (A)",
+                subtitle: "กำหนดความสูงของยอดคลื่นหรือความชันกราฟ",
+                role: "สำหรับ sin/cos จะกำหนดระยะห่างจากเส้นแกนกลางถึงยอดสูงสุด (|A|) สำหรับ tan/cot/csc/sec จะขยายระยะห่างในแนวดิ่ง หาก A ติดลบกราฟจะพลิกกลับหัว",
+                formula: "sin, cos: สูงสุด = D + |A|, ต่ำสุด = D - |A|",
+                tip: "วัดระยะห่างในแนวดิ่งจากเส้นแกนกลาง y = D ไปยังตำแหน่งดาว ค่าที่ได้คือขนาดของตัวแปร A ครับ"
+            },
+            B: {
+                badge: "B",
+                badgeClass: "w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 font-math font-bold flex items-center justify-center",
+                title: "ความถี่เชิงมุม (B)",
+                subtitle: "กำหนดความถี่และคาบ (Period) ของกราฟ",
+                role: "ยิ่งค่า B มาก ลูกคลื่นจะยิ่งถูกบีบให้แคบและถี่ขึ้น ทำให้เกิดรอบคลื่นมากขึ้นในช่วง 0 ถึง 3π",
+                formula: "sin, cos, csc, sec: T = 2π/|B|   |   tan, cot: T = π/|B|",
+                tip: "นับระยะห่างระหว่างยอดคลื่นที่ซ้ำเดิม 1 รอบ (คาบ T) แล้วคำนวณกลับหาค่า B ครับ"
+            },
+            C: {
+                badge: "C",
+                badgeClass: "w-8 h-8 rounded-lg bg-fuchsia-500/20 text-fuchsia-300 font-math font-bold flex items-center justify-center",
+                title: "การเลื่อนเฟส (Phase Shift - C)",
+                subtitle: "เลื่อนตำแหน่งกราฟไปทางซ้ายหรือขวา",
+                role: "ขยับกราฟทั้งเส้นในแนวนอนโดยไม่เปลี่ยนรูปร่าง ในรูป (Bx - C) เมื่อ C > 0 กราฟจะเลื่อนไปทางขวา และในด่าน cot/csc ช่วยเลื่อนเส้นกำกับหนีจุดปล่อยยาน x = 0",
+                formula: "ระยะเลื่อนในแนวนอน = C / B หน่วย",
+                tip: "หากจุดปล่อยยาน x = 0 ชนเส้นกำกับสีแดงพอดี ให้ลองปรับ C = π/2 เพื่อขยับเส้นกำกับหนีครับ"
+            },
+            D: {
+                badge: "D",
+                badgeClass: "w-8 h-8 rounded-lg bg-sky-500/20 text-sky-300 font-math font-bold flex items-center justify-center",
+                title: "การเลื่อนแนวดิ่ง (Vertical Shift - D)",
+                subtitle: "กำหนดระดับความสูงของเส้นแกนกลางสมดุล",
+                role: "ยกระดับเส้นแกนกลางสมดุล (y = D) ให้ลอยขึ้นเหนือแกน X (D > 0) หรือลดต่ำลงใต้แกน X (D < 0)",
+                formula: "เส้นแกนกลาง y = D = (ยอดบน + ยอดล่าง) / 2",
+                tip: "หาค่าเฉลี่ยกึ่งกลางระหว่างยอดคลื่นบนสุดกับล่างสุด จะได้ค่า D ทันทีครับ"
+            }
+        };
+
+        let glider = { x: 0, y: 0, trail: [], speed: 3.1 };
+        let levelStarsState = [];
+        let particles = [];
+        let animTime = 0;
+        let lastFrameTime = 0;
+
+        // DOM Elements
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvasWrapper');
+
+        const sliderA = document.getElementById('sliderA');
+        const sliderB = document.getElementById('sliderB');
+        const sliderC = document.getElementById('sliderC');
+        const sliderD = document.getElementById('sliderD');
+
+        const actionBtn = document.getElementById('actionBtn');
+        const actionIcon = document.getElementById('actionIcon');
+        const actionText = document.getElementById('actionText');
+        const statusBadge = document.getElementById('statusBadge');
+
+        /**
+         * =========================================================================
+         * 4. ฟังก์ชันคำนวณคณิตศาสตร์ทั้ง 6 ฟังก์ชัน และเส้นกำกับแนวดิ่ง (Asymptotes)
+         * =========================================================================
+         */
+        function getCValueRadians() {
+            return (params.C_steps * PI) / 4;
+        }
+
+        function formatPiFraction(steps) {
+            if (steps === 0) return "0";
+            const abs = Math.abs(steps);
+            const sign = steps < 0 ? "-" : "";
+            if (abs === 4) return `${sign}π`;
+            if (abs === 2) return `${sign}π/2`;
+            if (abs === 1) return `${sign}π/4`;
+            if (abs === 3) return `${sign}3π/4`;
+            return `${sign}${abs}π/4`;
+        }
+
+        function evaluateTrig(x) {
+            const lvl = LEVELS[currentLevelIdx];
+            const angle = params.B * x - getCValueRadians();
+            const s = Math.sin(angle);
+            const c = Math.cos(angle);
+            const EPS = 0.045;
+
+            let rawVal = 0;
+            let isAsymptote = false;
+
+            switch (lvl.func) {
+                case 'sin': rawVal = s; break;
+                case 'cos': rawVal = c; break;
+                case 'tan':
+                    if (Math.abs(c) < EPS) isAsymptote = true;
+                    else rawVal = s / c;
+                    break;
+                case 'cot':
+                    if (Math.abs(s) < EPS) isAsymptote = true;
+                    else rawVal = c / s;
+                    break;
+                case 'csc':
+                    if (Math.abs(s) < EPS) isAsymptote = true;
+                    else rawVal = 1 / s;
+                    break;
+                case 'sec':
+                    if (Math.abs(c) < EPS) isAsymptote = true;
+                    else rawVal = 1 / c;
+                    break;
+            }
+
+            if (isAsymptote) return { y: NaN, isAsymptote: true };
+            return { y: params.A * rawVal + params.D, isAsymptote: false };
+        }
+
+        function getAsymptotePositions() {
+            const lvl = LEVELS[currentLevelIdx];
+            if (lvl.func === 'sin' || lvl.func === 'cos') return [];
+
+            const positions = [];
+            const cRad = getCValueRadians();
+            const isCosZero = (lvl.func === 'tan' || lvl.func === 'sec');
+
+            for (let k = -6; k <= 14; k++) {
+                const targetAngle = isCosZero ? (PI / 2 + k * PI) : (k * PI);
+                const x = (targetAngle + cRad) / params.B;
+                if (x >= X_MIN - 0.01 && x <= X_MAX + 0.01) {
+                    positions.push(Math.max(0, Math.min(X_MAX, x)));
+                }
+            }
+            return positions;
+        }
+
+        function getViewportMetrics() {
+            const rect = canvas.getBoundingClientRect();
+            const width = Math.max(300, rect.width || canvasWrapper.clientWidth || 640);
+            const height = Math.max(230, rect.height || canvasWrapper.clientHeight || 310);
+            const padLeft = width < 480 ? 32 : 44;
+            const padRight = width < 480 ? 32 : 46;
+            const padTop = 22;
+            const padBottom = 26;
+
+            return {
+                width, height, padLeft, padRight, padTop, padBottom,
+                plotW: Math.max(10, width - padLeft - padRight),
+                plotH: Math.max(10, height - padTop - padBottom)
+            };
+        }
+
+        function mathToCanvas(mx, my) {
+            const m = getViewportMetrics();
+            const cx = m.padLeft + ((mx - X_MIN) / (X_MAX - X_MIN)) * m.plotW;
+            const cy = m.padTop + ((Y_RANGE - my) / (2 * Y_RANGE)) * m.plotH;
+            return { x: cx, y: cy };
+        }
+
+        function resizeCanvas() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            const w = Math.max(300, rect.width || 640);
+            const h = Math.max(230, rect.height || 310);
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        /**
+         * =========================================================================
+         * 5. การจัดการโหมด ด่าน และระบบจับเวลา (02:00 / 02:30 / 03:00)
+         * =========================================================================
+         */
+        function formatSecondsMMSS(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const mins = Math.floor(s / 60);
+            const secs = s % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function clearLevelTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function startLevelTimer() {
+            clearLevelTimer();
+            const lvl = LEVELS[currentLevelIdx];
+            const timerBadge = document.getElementById('timerBadge');
+            const timerText = document.getElementById('timerText');
+
+            currentLevelTimeLimit = MODES[lvl.mode].timeLimit;
+            remainingTime = currentLevelTimeLimit;
+            timerBadge.className = "px-2.5 py-1 rounded-xl bg-amber-950/80 border border-amber-500/50 text-amber-200 text-xs font-math font-bold";
+            timerText.textContent = formatSecondsMMSS(remainingTime);
+
+            timerInterval = setInterval(() => {
+                if (gameState === 'WON') {
+                    clearLevelTimer();
+                    return;
+                }
+                remainingTime--;
+                timerText.textContent = formatSecondsMMSS(remainingTime);
+
+                if (remainingTime <= 15 && remainingTime > 0) {
+                    timerBadge.className = "px-2.5 py-1 rounded-xl bg-rose-950/90 border border-rose-500 text-rose-300 text-xs font-math font-bold animate-pulse";
+                }
+
+                if (remainingTime <= 0) {
+                    clearLevelTimer();
+                    triggerCrash(
+                        glider.x,
+                        glider.y,
+                        "หมดเวลาการทำภารกิจ!",
+                        `หมดเวลา ${formatSecondsMMSS(currentLevelTimeLimit)} ของระดับ ${MODES[lvl.mode].name} แล้ว กดปุ่มเริ่มข้อนี้ใหม่เพื่อลองอีกครั้งครับ`
+                    );
+                }
+            }, 1000);
+        }
+
+        function updateAttemptsUI() {
+            const lvl = LEVELS[currentLevelIdx];
+            const attemptsBadge = document.getElementById('attemptsBadge');
+            const attemptsLeftText = document.getElementById('attemptsLeftText');
+
+            if (lvl.maxAttempts) {
+                attemptsBadge.classList.remove('hidden');
+                attemptsLeftText.textContent = remainingAttempts;
+            } else {
+                attemptsBadge.classList.add('hidden');
+            }
+        }
+
+        function selectMode(modeId, targetIdx = null) {
+            currentMode = modeId;
+            modalSelectedMode = modeId;
+            const modeObj = MODES[modeId];
+
+            document.getElementById('headerModeIcon').textContent = modeObj.icon;
+            document.getElementById('headerModeName').textContent = modeObj.name;
+
+            let startLevelIdx = modeObj.range[0];
+            if (targetIdx !== null) {
+                startLevelIdx = targetIdx;
+            } else if (modeId === 'challenge') {
+                const firstUnfinished = challengeStars.findIndex(s => s === 0);
+                startLevelIdx = firstUnfinished === -1 ? 0 : firstUnfinished;
+            }
+
+            updateTotalStarsDisplay();
+            loadLevel(startLevelIdx, false);
+        }
+
+        function loadLevel(idx, keepParams = false) {
+            currentLevelIdx = idx;
+            const lvl = LEVELS[idx];
+            const diffObj = MODES[lvl.mode];
+            const isChallenge = currentMode === 'challenge';
+
+            document.getElementById('headerLevelNum').textContent = isChallenge ? lvl.id : lvl.modeNum;
+            document.getElementById('headerLevelTotal').textContent = isChallenge ? 30 : 10;
+            document.getElementById('chapterBadge').textContent = isChallenge
+                ? `🏆 Challenge (${diffObj.icon} ${diffObj.name} • ${formatSecondsMMSS(diffObj.timeLimit)})`
+                : diffObj.fullName;
+            document.getElementById('levelBadge').textContent = isChallenge ? `ด่าน ${lvl.id}/30` : `ข้อ ${lvl.modeNum}/10`;
+            document.getElementById('levelTitle').textContent = lvl.title;
+            document.getElementById('levelDesc').textContent = lvl.desc;
+            document.getElementById('hintText').textContent = lvl.hint;
+
+            if (!keepParams) {
+                params.A = lvl.initial.A;
+                params.B = lvl.initial.B;
+                params.C_steps = lvl.initial.C;
+                params.D = lvl.initial.D;
+                undoStack = [];
+            }
+
+            remainingAttempts = lvl.maxAttempts || null;
+            updateAttemptsUI();
+            startLevelTimer();
+            updateTotalStarsDisplay();
+
+            sliderA.value = params.A;
+            sliderB.value = params.B;
+            sliderC.value = params.C_steps;
+            sliderD.value = params.D;
+
+            resetFlightState();
+            updateEquationUI();
+        }
+
+        function updateLockStates() {
+            const lvl = LEVELS[currentLevelIdx];
+            const isLocked = (key) => !lvl.unlocked[key] || gameState === 'FLYING';
+
+            sliderA.disabled = isLocked('A');
+            sliderB.disabled = isLocked('B');
+            sliderC.disabled = isLocked('C');
+            sliderD.disabled = isLocked('D');
+
+            document.getElementById('lockA').classList.toggle('hidden', lvl.unlocked.A);
+            document.getElementById('lockB').classList.toggle('hidden', lvl.unlocked.B);
+            document.getElementById('lockC').classList.toggle('hidden', lvl.unlocked.C);
+            document.getElementById('lockD').classList.toggle('hidden', lvl.unlocked.D);
+
+            document.getElementById('cardA').classList.toggle('opacity-55', !lvl.unlocked.A);
+            document.getElementById('cardB').classList.toggle('opacity-55', !lvl.unlocked.B);
+            document.getElementById('cardC').classList.toggle('opacity-55', !lvl.unlocked.C);
+            document.getElementById('cardD').classList.toggle('opacity-55', !lvl.unlocked.D);
+
+            document.querySelectorAll('.fine-btn').forEach(btn => {
+                const p = btn.dataset.param;
+                btn.disabled = isLocked(p);
+                btn.classList.toggle('opacity-40', isLocked(p));
+            });
+
+            document.getElementById('undoBtn').disabled = undoStack.length === 0 || gameState !== 'EDIT';
+        }
+
+        function resetFlightState() {
+            gameState = 'EDIT';
+            const startEval = evaluateTrig(0);
+
+            glider.x = 0;
+            glider.y = startEval.isAsymptote ? 0 : Math.max(-Y_RANGE, Math.min(Y_RANGE, startEval.y));
+            glider.trail = [];
+            particles = [];
+
+            levelStarsState = LEVELS[currentLevelIdx].stars.map(s => ({ x: s.x, y: s.y, collected: false }));
+            updateHudStars();
+            document.getElementById('resultOverlay').classList.add('hidden');
+            updateLockStates();
+
+            actionBtn.className = "flex-1 lg:flex-initial min-w-[145px] sm:min-w-[175px] py-2.5 px-4 rounded-xl btn-launch text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer";
+            actionIcon.textContent = "🚀";
+            actionText.textContent = "ปล่อยยาน";
+
+            statusBadge.textContent = "โหมดปรับแต่งเส้นทาง (Preview)";
+            statusBadge.className = "absolute top-2 right-2.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-slate-900/90 border border-cyan-500/40 text-cyan-300 backdrop-blur-sm pointer-events-none";
+        }
+
+        function launchGlider() {
+            if (gameState === 'FLYING') {
+                resetFlightState();
+                return;
+            }
+
+            const lvl = LEVELS[currentLevelIdx];
+            if (lvl.maxAttempts && remainingAttempts <= 0) {
+                remainingAttempts = lvl.maxAttempts;
+                updateAttemptsUI();
+            }
+
+            if (lvl.maxAttempts) {
+                remainingAttempts--;
+                updateAttemptsUI();
+            }
+
+            const startEval = evaluateTrig(0);
+            if (startEval.isAsymptote || Math.abs(startEval.y) > Y_RANGE) {
+                triggerCrash(
+                    0,
+                    0,
+                    "จุดปล่อยยานชนเส้นกำกับอนันต์!",
+                    "ที่จุดเริ่มต้น x = 0 กราฟพุ่งเข้าสู่เส้นกำกับอนันต์ (Asymptote) พอดี ลองปรับค่าเฟส C เพื่อเลื่อนเส้นกำกับหนีจุดปล่อยยานครับ"
+                );
+                return;
+            }
+
+            sfx.playLaunch();
+            gameState = 'FLYING';
+            glider.x = 0;
+            glider.y = startEval.y;
+            glider.trail = [{ x: glider.x, y: glider.y }];
+
+            levelStarsState.forEach(s => { s.collected = false; });
+            updateHudStars();
+            updateLockStates();
+
+            actionBtn.className = "flex-1 lg:flex-initial min-w-[145px] sm:min-w-[175px] py-2.5 px-4 rounded-xl btn-stop text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer";
+            actionIcon.textContent = "⏹️";
+            actionText.textContent = "หยุด / รีเซ็ต";
+
+            statusBadge.textContent = "กำลังนำร่องคลื่นสัญญาณ...";
+            statusBadge.className = "absolute top-2 right-2.5 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-950/90 border border-emerald-400/50 text-emerald-300 backdrop-blur-sm pointer-events-none animate-pulse";
+        }
+
+        function updateEquationUI() {
+            const lvl = LEVELS[currentLevelIdx];
+
+            document.getElementById('valA').textContent = params.A.toFixed(1);
+            document.getElementById('valB').textContent = params.B.toFixed(1);
+            document.getElementById('valC').textContent = formatPiFraction(params.C_steps);
+            document.getElementById('valD').textContent = params.D >= 0 ? `+${params.D.toFixed(1)}` : params.D.toFixed(1);
+
+            document.getElementById('eqA').textContent = params.A.toFixed(1);
+            document.getElementById('eqFunc').textContent = ` ${lvl.func}`;
+            document.getElementById('eqB').textContent = params.B.toFixed(1);
+
+            if (params.C_steps >= 0) {
+                document.getElementById('eqSignC').textContent = " - ";
+                document.getElementById('eqC').textContent = formatPiFraction(params.C_steps);
+            } else {
+                document.getElementById('eqSignC').textContent = " + ";
+                document.getElementById('eqC').textContent = formatPiFraction(Math.abs(params.C_steps));
+            }
+
+            document.getElementById('eqD').textContent = params.D.toFixed(1);
+
+            const basePeriod = (lvl.func === 'tan' || lvl.func === 'cot') ? 1 : 2;
+            const periodRatio = basePeriod / params.B;
+            document.getElementById('periodReadout').textContent = `${periodRatio.toFixed(2)}π`;
+
+            const ampAbs = Math.abs(params.A);
+            document.getElementById('subEffectA').textContent = `ตัวคูณแนวตั้ง |A|: ${ampAbs.toFixed(1)}${params.A < 0 ? ' (กลับหัว)' : ''}`;
+            document.getElementById('subEffectB').textContent = `คาบ T (${basePeriod}π/B): ${periodRatio.toFixed(2)}π`;
+            document.getElementById('subEffectC').textContent = params.C_steps === 0
+                ? "เลื่อนเฟส: 0"
+                : `เลื่อน${params.C_steps > 0 ? 'ขวา' : 'ซ้าย'} ${(Math.abs(params.C_steps) / (4 * params.B)).toFixed(2)}π`;
+            document.getElementById('subEffectD').textContent = `แกนกลาง: y = ${params.D.toFixed(1)}`;
+
+            document.getElementById('liveFeedbackText').textContent =
+                `ฟังก์ชัน ${lvl.func} | |A|=${ampAbs.toFixed(1)} | คาบ T=${periodRatio.toFixed(2)}π | แกนกลาง y=${params.D.toFixed(1)}`;
+
+            if (gameState === 'EDIT') {
+                const startEval = evaluateTrig(0);
+                glider.y = startEval.isAsymptote ? 0 : Math.max(-Y_RANGE, Math.min(Y_RANGE, startEval.y));
+            }
+        }
+
+        function updateHudStars() {
+            const collectedCount = levelStarsState.filter(s => s.collected).length;
+            const hud = document.getElementById('hudStars');
+            hud.innerHTML = [1, 2, 3].map(i =>
+                `<span class="${i <= collectedCount ? 'text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.85)]' : 'text-slate-700'} transition-all">★</span>`
+            ).join('');
+        }
+
+        function spawnParticles(mx, my, color, count = 20) {
+            const pos = mathToCanvas(mx, my);
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 45 + Math.random() * 145;
+                particles.push({
+                    x: pos.x, y: pos.y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1.0,
+                    decay: 1.4 + Math.random() * 1.1,
+                    size: 2 + Math.random() * 3.5,
+                    color
+                });
+            }
+        }
+
+        function buildDiagnosticAdvice(gate) {
+            const lvl = LEVELS[currentLevelIdx];
+            const parts = [];
+
+            if (gate) {
+                const diffY = glider.y - gate.gapCenterY;
+                if (Math.abs(diffY) > 0.25) {
+                    parts.push(diffY > 0
+                        ? `จุดที่ชนอยู่สูงกว่าช่องประตูเลเซอร์ประมาณ ${diffY.toFixed(1)} หน่วย ลองลดค่า D หรือปรับค่า A/เฟส C ครับ`
+                        : `จุดที่ชนอยู่ต่ำกว่าช่องประตูเลเซอร์ประมาณ ${Math.abs(diffY).toFixed(1)} หน่วย ลองเพิ่มค่า D หรือปรับค่า A/เฟส C ครับ`);
+                }
+            }
+
+            if (lvl.func === 'tan' || lvl.func === 'cot' || lvl.func === 'csc' || lvl.func === 'sec') {
+                parts.push(`ตรวจสอบเส้นกำกับสีแดงแนวตั้ง (จุดที่ตัวหารเป็น 0) และปรับเฟส C หรือความถี่ B ให้กราฟโค้งผ่านตำแหน่งดาวได้อย่างปลอดภัยครับ`);
+            } else if (parts.length === 0) {
+                parts.push(`ลองดูแนวคิดด่านนี้: ${lvl.hint}`);
+            }
+
+            return parts.join(" ");
+        }
+
+        function triggerCrash(crashX, crashY, reasonText, diagnosticAdvice) {
+            gameState = 'CRASHED';
+            sfx.playCrash();
+            spawnParticles(crashX, Math.max(-Y_RANGE, Math.min(Y_RANGE, crashY)), '#f43f5e', 28);
+            statusBadge.textContent = reasonText;
+
+            canvasWrapper.classList.remove('shake-effect');
+            void canvasWrapper.offsetWidth;
+            canvasWrapper.classList.add('shake-effect');
+
+            setTimeout(() => showResultModal(false, reasonText, diagnosticAdvice), 450);
+        }
+
+        function showResultModal(isWin, customFailMsg = "", diagnosticAdvice = "") {
+            const overlay = document.getElementById('resultOverlay');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const msg = document.getElementById('resultMessage');
+            const diagBox = document.getElementById('diagnosticBox');
+            const diagText = document.getElementById('diagnosticText');
+            const starsBox = document.getElementById('resultStars');
+            const nextBtn = document.getElementById('overlayNextBtn');
+            const retryBtn = document.getElementById('overlayRetryBtn');
+
+            overlay.classList.remove('hidden');
+
+            if (isWin) {
+                clearLevelTimer();
+                const count = levelStarsState.filter(s => s.collected).length;
+                const timeSpent = Math.max(1, currentLevelTimeLimit - remainingTime);
+
+                if (currentMode === 'challenge') {
+                    if (count > challengeStars[currentLevelIdx]) {
+                        challengeStars[currentLevelIdx] = count;
+                        challengeTimes[currentLevelIdx] = timeSpent;
+                    } else if (count === challengeStars[currentLevelIdx] && (challengeTimes[currentLevelIdx] === 0 || timeSpent < challengeTimes[currentLevelIdx])) {
+                        challengeTimes[currentLevelIdx] = timeSpent;
+                    }
+                } else {
+                    if (count > practiceStars[currentLevelIdx]) {
+                        practiceStars[currentLevelIdx] = count;
+                    }
+                }
+                saveProgress();
+
+                const [, modeEndIdx] = MODES[currentMode].range;
+                const hasNextInMode = currentLevelIdx < modeEndIdx;
+
+                icon.textContent = count === 3 ? "🏆" : "✨";
+                title.textContent = count === 3 ? "ยอดเยี่ยม 3 ดาวเต็ม!" : "ผ่านด่านสำเร็จ!";
+                title.className = "text-lg sm:text-xl font-bold text-emerald-400 mb-1";
+                msg.textContent = `เก็บดาวได้ ${count}/3 ดวง (ใช้เวลา ${formatSecondsMMSS(timeSpent)})`;
+
+                diagBox.classList.add('hidden');
+                starsBox.classList.remove('hidden');
+                starsBox.innerHTML = [1, 2, 3].map(i =>
+                    `<span class="${i <= count ? 'text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.9)]' : 'text-slate-700'}">★</span>`
+                ).join('');
+
+                retryBtn.textContent = "เล่นซ้ำ";
+                nextBtn.classList.remove('hidden');
+                nextBtn.textContent = hasNextInMode
+                    ? (currentMode === 'challenge' ? "ด่านถัดไป ➔" : "ข้อถัดไป ➔")
+                    : "ดูสรุปคะแนน 📊";
+            } else {
+                const lvl = LEVELS[currentLevelIdx];
+                const outOfAttempts = (lvl.maxAttempts && remainingAttempts <= 0) || remainingTime <= 0;
+
+                icon.textContent = remainingTime <= 0 ? "⏰" : "💥";
+                title.textContent = remainingTime <= 0
+                    ? "หมดเวลา!"
+                    : (outOfAttempts ? "หมดจำนวนครั้งปล่อยยาน!" : "ยานชนสิ่งกีดขวาง!");
+                title.className = "text-lg sm:text-xl font-bold text-rose-400 mb-1";
+                msg.textContent = customFailMsg;
+
+                if (diagnosticAdvice) {
+                    diagBox.classList.remove('hidden');
+                    diagText.textContent = diagnosticAdvice;
+                } else {
+                    diagBox.classList.add('hidden');
+                }
+
+                starsBox.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                retryBtn.textContent = outOfAttempts ? "เริ่มข้อนี้ใหม่" : "ปรับสมการใหม่";
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 6. อัปเดตฟิสิกส์การบิน การวาร์ปข้ามเส้นกำกับ และตรวจจับการชน
+         * =========================================================================
+         */
+        function getGateCenterY(gate, t) {
+            if (gate.moveAmp) {
+                return gate.gapCenterY + Math.sin(t * (gate.moveFreq || 2.0) + (gate.movePhase || 0)) * gate.moveAmp;
+            }
+            return gate.gapCenterY;
+        }
+
+        function updateSimulation(dt) {
+            animTime += dt;
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 120 * dt;
+                p.life -= p.decay * dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            if (gameState !== 'FLYING') return;
+
+            const lvl = LEVELS[currentLevelIdx];
+            const prevX = glider.x;
+            glider.x += glider.speed * speedMultiplier * dt;
+
+            if (glider.x >= X_MAX) {
+                glider.x = X_MAX;
+                const endEval = evaluateTrig(X_MAX);
+                const endY = endEval.isAsymptote ? lvl.goalY : endEval.y;
+                glider.y = Math.max(-Y_RANGE, Math.min(Y_RANGE, endY));
+                glider.trail.push({ x: glider.x, y: glider.y });
+
+                if (Math.abs(endY - lvl.goalY) <= 0.85) {
+                    gameState = 'WON';
+                    sfx.playWin();
+                    spawnParticles(X_MAX, lvl.goalY, '#34d399', 36);
+                    statusBadge.textContent = "เข้าสู่เส้นชัยสำเร็จ!";
+                    setTimeout(() => showResultModal(true), 450);
+                } else {
+                    triggerCrash(
+                        X_MAX,
+                        endY,
+                        "ระดับความสูงไม่ตรงประตูมิติเส้นชัย!",
+                        `ปลายกราฟที่ x = 3π อยู่ที่ y = ${endY.toFixed(1)} แต่ประตูมิติอยู่ที่ y = ${lvl.goalY.toFixed(1)} ลองปรับค่า D หรือแอมพลิจูด A / เฟส C ครับ`
+                    );
+                }
+                return;
+            }
+
+            const evalPt = evaluateTrig(glider.x);
+
+            // กรณีเข้าใกล้เส้นกำกับแนวดิ่ง (Asymptote) ของฟังก์ชัน tan, cot, csc, sec
+            if (evalPt.isAsymptote || Math.abs(evalPt.y) > Y_RANGE * 1.45) {
+                const nextX = Math.min(X_MAX, glider.x + 0.14);
+                const nextEval = evaluateTrig(nextX);
+                if (!nextEval.isAsymptote && Math.abs(nextEval.y) <= Y_RANGE) {
+                    sfx.playWarp();
+                    spawnParticles(glider.x, Math.max(-Y_RANGE, Math.min(Y_RANGE, glider.y)), '#22d3ee', 14);
+                    glider.x = nextX;
+                    glider.y = nextEval.y;
+                    glider.trail.push({ x: null, y: null });
+                    glider.trail.push({ x: glider.x, y: glider.y });
+                } else {
+                    triggerCrash(
+                        glider.x,
+                        glider.y,
+                        "ยานชนเส้นกำกับแนวดิ่ง (จุดอนันต์)!",
+                        `ฟังก์ชัน ${lvl.func} มีค่าเข้าใกล้อนันต์บริเวณเส้นกำกับสีแดง ลองปรับเฟส C หรือความถี่ B เพื่อนำร่องยานข้ามไปอีกฝั่งอย่างราบรื่นครับ`
+                    );
+                    return;
+                }
+            } else {
+                const prevEval = evaluateTrig(prevX);
+                if (!prevEval.isAsymptote && Math.abs(evalPt.y - prevEval.y) > 3.2) {
+                    glider.trail.push({ x: null, y: null });
+                }
+                glider.y = evalPt.y;
+                glider.trail.push({ x: glider.x, y: glider.y });
+            }
+
+            // ตรวจสอบการชนประตูเลเซอร์ (ทั้งแบบนิ่งและแบบเคลื่อนที่)
+            for (const gate of lvl.gates) {
+                if (prevX < gate.x && glider.x >= gate.x) {
+                    const cy = getGateCenterY(gate, animTime);
+                    const halfGap = gate.gapHeight / 2;
+                    if (glider.y < cy - halfGap || glider.y > cy + halfGap) {
+                        triggerCrash(
+                            gate.x,
+                            glider.y,
+                            "ยานชนกำแพงเลเซอร์!",
+                            buildDiagnosticAdvice(gate)
+                        );
+                        return;
+                    }
+                }
+            }
+
+            // ตรวจสอบการเก็บดาวทั้ง 3 ดวง
+            let collectedNow = 0;
+            for (const star of levelStarsState) {
+                if (star.collected) collectedNow++;
+                if (!star.collected) {
+                    const dx = glider.x - star.x;
+                    const dy = glider.y - star.y;
+                    if (Math.hypot(dx, dy) <= 0.68) {
+                        star.collected = true;
+                        collectedNow++;
+                        sfx.playStar(collectedNow);
+                        spawnParticles(star.x, star.y, '#fbbf24', 18);
+                        updateHudStars();
+                    }
+                }
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 7. การวาดกราฟ 6 ฟังก์ชัน เส้นกำกับ ป้ายกำกับคณิตศาสตร์ ดาว ประตู และยาน
+         * =========================================================================
+         */
+        function drawScene() {
+            const m = getViewportMetrics();
+            const lvl = LEVELS[currentLevelIdx];
+            ctx.clearRect(0, 0, m.width, m.height);
+
+            // 1. ตารางกริดและแกน X (หน่วย pi) / แกน Y
+            ctx.save();
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const xTicks = [
+                { val: 0, label: '0' },
+                { val: PI / 2, label: 'π/2' },
+                { val: PI, label: 'π' },
+                { val: (3 * PI) / 2, label: '3π/2' },
+                { val: 2 * PI, label: '2π' },
+                { val: (5 * PI) / 2, label: '5π/2' },
+                { val: 3 * PI, label: '3π' }
+            ];
+
+            xTicks.forEach(t => {
+                const pt = mathToCanvas(t.val, 0);
+                ctx.beginPath();
+                ctx.moveTo(pt.x, m.padTop);
+                ctx.lineTo(pt.x, m.padTop + m.plotH);
+                ctx.strokeStyle = t.val === 0 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.42)';
+                ctx.lineWidth = t.val === 0 ? 1.5 : 1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(t.label, pt.x, m.padTop + m.plotH + 13);
+            });
+
+            ctx.textAlign = 'right';
+            for (let yv = -4; yv <= 4; yv += 2) {
+                const pt = mathToCanvas(0, yv);
+                ctx.beginPath();
+                ctx.moveTo(m.padLeft, pt.y);
+                ctx.lineTo(m.padLeft + m.plotW, pt.y);
+                ctx.strokeStyle = yv === 0 ? 'rgba(148, 163, 184, 0.45)' : 'rgba(51, 65, 85, 0.35)';
+                ctx.lineWidth = yv === 0 ? 1.5 : 1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(yv > 0 ? `+${yv}` : `${yv}`, m.padLeft - 6, pt.y);
+            }
+
+            // 2. เส้นแกนกลางสมดุล y = D
+            const centerLinePt = mathToCanvas(0, params.D);
+            if (centerLinePt.y >= m.padTop && centerLinePt.y <= m.padTop + m.plotH) {
+                ctx.beginPath();
+                ctx.moveTo(m.padLeft, centerLinePt.y);
+                ctx.lineTo(m.padLeft + m.plotW, centerLinePt.y);
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.setLineDash([6, 4]);
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // 3. เส้นกำกับแนวดิ่ง (Asymptotes) สำหรับ tan, cot, csc, sec
+            const asymptotes = getAsymptotePositions();
+            asymptotes.forEach(ax => {
+                const pt = mathToCanvas(ax, 0);
+                ctx.beginPath();
+                ctx.moveTo(pt.x, m.padTop);
+                ctx.lineTo(pt.x, m.padTop + m.plotH);
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+                ctx.setLineDash([]);
+            });
+
+            // 4. เส้นประพยากรณ์กราฟตามสมการปัจจุบัน
+            ctx.beginPath();
+            let pathStarted = false;
+            const steps = 320;
+            for (let i = 0; i <= steps; i++) {
+                const mx = X_MIN + (i / steps) * (X_MAX - X_MIN);
+                const ev = evaluateTrig(mx);
+                if (ev.isAsymptote || !Number.isFinite(ev.y) || Math.abs(ev.y) > Y_RANGE * 1.35) {
+                    pathStarted = false;
+                    continue;
+                }
+                const clampedY = Math.max(-Y_RANGE, Math.min(Y_RANGE, ev.y));
+                const cp = mathToCanvas(mx, clampedY);
+                if (!pathStarted) {
+                    ctx.moveTo(cp.x, cp.y);
+                    pathStarted = true;
+                } else {
+                    ctx.lineTo(cp.x, cp.y);
+                }
+            }
+            ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 5. ป้ายกำกับคณิตศาสตร์บนกราฟ (|A|, คาบ T, แกนกลาง y=D)
+            if (showMathAnnotations) {
+                const ampX = Math.min(X_MAX - 0.5, Math.max(0.4, PI / (2 * params.B)));
+                const ampBase = mathToCanvas(ampX, params.D);
+                const ampTop = mathToCanvas(ampX, Math.max(-Y_RANGE, Math.min(Y_RANGE, params.D + params.A)));
+                if (Math.abs(ampTop.y - ampBase.y) > 10) {
+                    ctx.beginPath();
+                    ctx.moveTo(ampBase.x, ampBase.y);
+                    ctx.lineTo(ampTop.x, ampTop.y);
+                    ctx.strokeStyle = '#22d3ee';
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`|A|=${Math.abs(params.A).toFixed(1)}`, ampTop.x + 4, (ampBase.y + ampTop.y) / 2);
+                }
+            }
+
+            // 6. ประตูเลเซอร์ (นิ่งหรือเคลื่อนที่)
+            lvl.gates.forEach(gate => {
+                const cy = getGateCenterY(gate, animTime);
+                const halfGap = gate.gapHeight / 2;
+                const gx = mathToCanvas(gate.x, 0).x;
+                const topGapY = mathToCanvas(gate.x, cy + halfGap).y;
+                const botGapY = mathToCanvas(gate.x, cy - halfGap).y;
+
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(gx, m.padTop);
+                ctx.lineTo(gx, Math.max(m.padTop, topGapY));
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(gx, Math.min(m.padTop + m.plotH, botGapY));
+                ctx.lineTo(gx, m.padTop + m.plotH);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(gx - 3, Math.max(m.padTop, topGapY), 6, Math.max(4, botGapY - topGapY));
+            });
+
+            // 7. ดาว 3 ดวง
+            levelStarsState.forEach(star => {
+                if (star.collected) return;
+                const sp = mathToCanvas(star.x, star.y);
+                const pulse = 1 + Math.sin(animTime * 5) * 0.12;
+                ctx.save();
+                ctx.translate(sp.x, sp.y);
+                ctx.scale(pulse, pulse);
+                ctx.beginPath();
+                ctx.arc(0, 0, 9, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 15px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('★', 0, 1);
+                ctx.restore();
+            });
+
+            // 8. ประตูมิติเส้นชัยที่ x = 3π
+            const goalPt = mathToCanvas(X_MAX, lvl.goalY);
+            ctx.beginPath();
+            ctx.arc(goalPt.x, goalPt.y, 13, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+            ctx.fill();
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // 9. เส้นทางที่ยานบินผ่าน (Trail)
+            if (glider.trail.length > 1) {
+                ctx.beginPath();
+                let drawing = false;
+                glider.trail.forEach(pt => {
+                    if (pt.x === null || pt.y === null) {
+                        drawing = false;
+                        return;
+                    }
+                    const cp = mathToCanvas(pt.x, pt.y);
+                    if (!drawing) {
+                        ctx.moveTo(cp.x, cp.y);
+                        drawing = true;
+                    } else {
+                        ctx.lineTo(cp.x, cp.y);
+                    }
+                });
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            // 10. ยานอวกาศ
+            const shipPt = mathToCanvas(glider.x, glider.y);
+            ctx.save();
+            ctx.translate(shipPt.x, shipPt.y);
+            ctx.beginPath();
+            ctx.moveTo(11, 0);
+            ctx.lineTo(-8, -7);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(-8, 7);
+            ctx.closePath();
+            ctx.fillStyle = gameState === 'CRASHED' ? '#f43f5e' : '#22d3ee';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+
+            // 11. อนุภาคเอฟเฟกต์
+            particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        /**
+         * =========================================================================
+         * 8. หน้าต่างเลือกโหมดและแผนที่ด่าน (Mode & Level Selector Modal)
+         * =========================================================================
+         */
+        const modeLevelModal = document.getElementById('modeLevelModal');
+
+        function renderModeLevelModal() {
+            const sumRange = (start, end, arr) => {
+                let s = 0;
+                for (let i = start; i <= end; i++) s += arr[i];
+                return s;
+            };
+
+            document.getElementById('tabEasyStars').textContent = sumRange(0, 9, practiceStars);
+            document.getElementById('tabMedStars').textContent = sumRange(10, 19, practiceStars);
+            document.getElementById('tabHardStars').textContent = sumRange(20, 29, practiceStars);
+            document.getElementById('tabChalStars').textContent = sumRange(0, 29, challengeStars);
+
+            document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+                const active = btn.dataset.selectMode === modalSelectedMode;
+                btn.className = `mode-tab-btn p-2.5 rounded-2xl border text-left transition cursor-pointer ${
+                    active
+                        ? 'bg-cyan-500/20 border-cyan-400 shadow-md shadow-cyan-500/15'
+                        : 'bg-slate-950/80 hover:bg-slate-900 border-slate-800'
+                }`;
+            });
+
+            const mObj = MODES[modalSelectedMode];
+            const [sIdx, eIdx] = mObj.range;
+            const starsArr = modalSelectedMode === 'challenge' ? challengeStars : practiceStars;
+            let modeStarsSum = 0;
+            for (let i = sIdx; i <= eIdx; i++) modeStarsSum += starsArr[i];
+            document.getElementById('mapTotalStars').textContent = `${modeStarsSum} / ${(eIdx - sIdx + 1) * 3}`;
+            document.getElementById('modeInfoBanner').innerHTML = `<strong class="text-white">${mObj.fullName}</strong> — ${mObj.desc}`;
+
+            const body = document.getElementById('levelMapBody');
+            body.innerHTML = '';
+
+            const sections = modalSelectedMode === 'challenge'
+                ? [
+                    { title: '🟢 ช่วงที่ 1: Easy (ด่าน 1–10 • ⏱️ 02:00)', range: [0, 9] },
+                    { title: '🟡 ช่วงที่ 2: Medium (ด่าน 11–20 • ⏱️ 02:30)', range: [10, 19] },
+                    { title: '🔴 ช่วงที่ 3: Hard (ด่าน 21–30 • ⏱️ 03:00)', range: [20, 29] }
+                ]
+                : [{ title: mObj.fullName, range: [sIdx, eIdx] }];
+
+            sections.forEach((sec, secIdx) => {
+                const wrap = document.createElement('div');
+                wrap.className = 'bg-slate-950/80 border border-slate-800 rounded-2xl p-3';
+                wrap.innerHTML = `
+                    <div class="text-xs font-bold text-cyan-300 mb-2">${sec.title}</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="secGrid_${secIdx}"></div>
+                `;
+                body.appendChild(wrap);
+
+                const grid = wrap.querySelector(`#secGrid_${secIdx}`);
+                for (let idx = sec.range[0]; idx <= sec.range[1]; idx++) {
+                    const lvl = LEVELS[idx];
+                    const isUnlocked = teacherUnlockedAll ||
+                        modalSelectedMode !== 'challenge' ||
+                        idx === 0 ||
+                        challengeStars[idx - 1] > 0 ||
+                        challengeStars[idx] > 0;
+
+                    const isCurrent = (currentMode === modalSelectedMode && idx === currentLevelIdx);
+                    const earned = starsArr[idx];
+                    const displayLabel = modalSelectedMode === 'challenge' ? `ด่าน ${lvl.id}` : `ข้อ ${lvl.modeNum}`;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.disabled = !isUnlocked;
+
+                    btn.className = `p-2.5 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+                        !isUnlocked
+                            ? 'bg-slate-900/50 border-slate-800 text-slate-600 cursor-not-allowed'
+                            : isCurrent
+                                ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-md shadow-cyan-500/20 cursor-pointer'
+                                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200 cursor-pointer'
+                    }`;
+
+                    const starsHtml = [1, 2, 3].map(n =>
+                        `<span class="${n <= earned ? 'text-amber-400' : 'text-slate-700'} text-xs">★</span>`
+                    ).join('');
+
+                    btn.innerHTML = isUnlocked
+                        ? `<span class="text-[10px] font-math text-cyan-400">${lvl.func}</span>
+                           <span class="text-xs sm:text-sm font-bold">${displayLabel}</span>
+                           <div class="leading-none mt-0.5">${starsHtml}</div>`
+                        : `<span class="text-base">🔒</span>
+                           <span class="text-[11px]">${displayLabel}</span>`;
+
+                    if (isUnlocked) {
+                        btn.addEventListener('click', () => {
+                            sfx.playTick();
+                            modeLevelModal.classList.add('hidden');
+                            selectMode(modalSelectedMode, idx);
+                        });
+                    }
+                    grid.appendChild(btn);
+                }
+            });
+        }
+
+        document.getElementById('openModeSelectorBtn').addEventListener('click', () => {
+            sfx.playTick();
+            modalSelectedMode = currentMode;
+            renderModeLevelModal();
+            modeLevelModal.classList.remove('hidden');
+        });
+
+        document.getElementById('openLevelMapBtn').addEventListener('click', () => {
+            sfx.playTick();
+            modalSelectedMode = currentMode;
+            renderModeLevelModal();
+            modeLevelModal.classList.remove('hidden');
+        });
+
+        document.getElementById('closeModeLevelBtn').addEventListener('click', () => {
+            sfx.playTick();
+            modeLevelModal.classList.add('hidden');
+        });
+
+        modeLevelModal.addEventListener('click', e => {
+            if (e.target === modeLevelModal) {
+                sfx.playTick();
+                modeLevelModal.classList.add('hidden');
+            }
+        });
+
+        document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sfx.playTick();
+                modalSelectedMode = btn.dataset.selectMode;
+                renderModeLevelModal();
+            });
+        });
+
+        document.getElementById('teacherUnlockBtn').addEventListener('click', () => {
+            sfx.playWin();
+            teacherUnlockedAll = true;
+            renderModeLevelModal();
+        });
+
+        /**
+         * =========================================================================
+         * 9. หน้าต่างสรุปคะแนนและระบบยืนยันรีเซ็ตความคืบหน้าภายในหน้าต่าง
+         * =========================================================================
+         */
+        const scoreModal = document.getElementById('scoreModal');
+        const resetConfirmBox = document.getElementById('resetConfirmBox');
+
+        function renderScoreSummary() {
+            const totalPracticeStars = practiceStars.reduce((a, b) => a + b, 0);
+            const totalPracticeScore = totalPracticeStars * 100;
+            const pctScore = Math.round((totalPracticeStars / 90) * 100);
+
+            const chalStarsTotal = challengeStars.reduce((a, b) => a + b, 0);
+            const chalPassedTotal = challengeStars.filter(s => s > 0).length;
+            const chalTotalTimeSec = challengeTimes.reduce((a, b) => a + b, 0);
+
+            document.getElementById('summaryTotalScore').textContent = totalPracticeScore.toLocaleString();
+            document.getElementById('summaryStarCount').textContent = totalPracticeStars;
+            document.getElementById('summaryPercent').textContent = pctScore;
+            document.getElementById('summaryChalPassed').textContent = chalPassedTotal;
+            document.getElementById('summaryChalStars').textContent = chalStarsTotal;
+            document.getElementById('summaryChalTime').textContent = formatSecondsMMSS(chalTotalTimeSec);
+
+            const combinedStars = Math.max(totalPracticeStars, chalStarsTotal);
+            let rankTitle = "นักสำรวจคลื่นฝึกหัด";
+            if (combinedStars >= 80) rankTitle = "จ้าวจักรวาลตรีโกณมิติ";
+            else if (combinedStars >= 55) rankTitle = "ผู้เชี่ยวชาญกราฟตรีโกณมิติ";
+            else if (combinedStars >= 25) rankTitle = "นักนำร่องคลื่นสัญญาณ";
+            document.getElementById('summaryRankBadge').textContent = rankTitle;
+
+            const grid = document.getElementById('modeSummaryGrid');
+            grid.innerHTML = '';
+
+            const modeCards = [
+                { title: '🟢 โหมด Easy (10 ข้อ • 02:00)', range: [0, 9], arr: practiceStars, max: 30 },
+                { title: '🟡 โหมด Medium (10 ข้อ • 02:30)', range: [10, 19], arr: practiceStars, max: 30 },
+                { title: '🔴 โหมด Hard (10 ข้อ • 03:00)', range: [20, 29], arr: practiceStars, max: 30 },
+                { title: '🏆 โหมด Challenge (30 ด่านเรียงลำดับ)', range: [0, 29], arr: challengeStars, max: 90 }
+            ];
+
+            modeCards.forEach(mc => {
+                let stars = 0, passed = 0;
+                const countTotal = mc.range[1] - mc.range[0] + 1;
+                for (let i = mc.range[0]; i <= mc.range[1]; i++) {
+                    stars += mc.arr[i];
+                    if (mc.arr[i] > 0) passed++;
+                }
+                const pct = Math.round((stars / mc.max) * 100);
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border border-slate-800 rounded-xl p-3';
+                card.innerHTML = `
+                    <div class="font-semibold text-slate-200">${mc.title}</div>
+                    <div class="flex items-center justify-between text-[11px] font-math mt-1">
+                        <span class="text-emerald-400">ผ่าน ${passed}/${countTotal} ด่าน</span>
+                        <span class="text-amber-400">★ ${stars}/${mc.max} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1.5">
+                        <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const tbody = document.getElementById('levelScoreTableBody');
+            tbody.innerHTML = '';
+            LEVELS.forEach((lvl, idx) => {
+                const earnedP = practiceStars[idx];
+                const earnedC = challengeStars[idx];
+                const score = earnedP * 100;
+                const modeInfo = MODES[lvl.mode];
+
+                const starsHtml = [1, 2, 3].map(n =>
+                    `<span class="${n <= earnedP ? 'text-amber-400' : 'text-slate-700'}">★</span>`
+                ).join('');
+
+                const chalHtml = earnedC > 0
+                    ? `<span class="text-cyan-300 font-math">★${earnedC} (${formatSecondsMMSS(challengeTimes[idx])})</span>`
+                    : `<span class="text-slate-600">-</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = (earnedP > 0 || earnedC > 0) ? 'text-slate-200' : 'text-slate-500';
+                tr.innerHTML = `
+                    <td class="p-2 font-semibold">${modeInfo.icon} ${modeInfo.name}</td>
+                    <td class="p-2 font-math font-bold">#${lvl.modeNum}</td>
+                    <td class="p-2 font-math text-cyan-400">${lvl.func}</td>
+                    <td class="p-2 truncate max-w-[150px]">${lvl.title.replace(/^ข้อที่ \d+:\s*/, '')}</td>
+                    <td class="p-2 text-center">${starsHtml}</td>
+                    <td class="p-2 text-center text-[11px]">${chalHtml}</td>
+                    <td class="p-2 text-right font-math font-semibold ${earnedP > 0 ? 'text-emerald-400' : 'text-slate-600'}">${score}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('openScoreBtn').addEventListener('click', () => {
+            sfx.playTick();
+            resetConfirmBox.classList.add('hidden');
+            renderScoreSummary();
+            scoreModal.classList.remove('hidden');
+        });
+
+        document.getElementById('closeScoreModalBtn').addEventListener('click', () => {
+            sfx.playTick();
+            scoreModal.classList.add('hidden');
+        });
+
+        scoreModal.addEventListener('click', e => {
+            if (e.target === scoreModal) {
+                sfx.playTick();
+                scoreModal.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('resetProgressBtn').addEventListener('click', () => {
+            sfx.playTick();
+            resetConfirmBox.classList.toggle('hidden');
+        });
+
+        document.getElementById('cancelResetBtn').addEventListener('click', () => {
+            sfx.playTick();
+            resetConfirmBox.classList.add('hidden');
+        });
+
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+            sfx.playCrash();
+            resetConfirmBox.classList.add('hidden');
+            resetAllProgressData();
+            renderScoreSummary();
+        });
+
+        /**
+         * =========================================================================
+         * 10. หน้าต่างคู่มือ 3 แท็บ + Mini Canvas ทดลองกราฟสด + หน้าต่างตัวแปร (?)
+         * =========================================================================
+         */
+        let currentTutTab = 0;
+        const tutorialModal = document.getElementById('tutorialModal');
+        const miniCanvas = document.getElementById('miniDemoCanvas');
+        const miniCtx = miniCanvas.getContext('2d');
+
+        const sbSliderA = document.getElementById('sbSliderA');
+        const sbSliderB = document.getElementById('sbSliderB');
+        const sbSliderC = document.getElementById('sbSliderC');
+        const sbSliderD = document.getElementById('sbSliderD');
+
+        function updateSandboxReadouts() {
+            document.getElementById('sbValA').textContent = parseFloat(sbSliderA.value).toFixed(1);
+            document.getElementById('sbValB').textContent = parseFloat(sbSliderB.value).toFixed(1);
+            document.getElementById('sbValC').textContent = formatPiFraction(parseInt(sbSliderC.value, 10));
+            document.getElementById('sbValD').textContent = parseFloat(sbSliderD.value).toFixed(1);
+        }
+
+        [sbSliderA, sbSliderB, sbSliderC, sbSliderD].forEach(sl => {
+            sl.addEventListener('input', () => {
+                sfx.playTick();
+                updateSandboxReadouts();
+            });
+        });
+
+        document.getElementById('sandboxResetBtn').addEventListener('click', () => {
+            sfx.playTick();
+            sbSliderA.value = 1.0;
+            sbSliderB.value = 1.0;
+            sbSliderC.value = 0;
+            sbSliderD.value = 0.0;
+            updateSandboxReadouts();
+        });
+
+        function switchTutTab(tabIdx) {
+            currentTutTab = tabIdx;
+            document.querySelectorAll('.tut-tab').forEach((btn, idx) => {
+                const active = idx === tabIdx;
+                btn.classList.toggle('border-cyan-400', active);
+                btn.classList.toggle('text-cyan-300', active);
+                btn.classList.toggle('bg-cyan-500/10', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-slate-400', !active);
+            });
+
+            document.querySelectorAll('.tut-panel').forEach((panel, idx) => {
+                panel.classList.toggle('hidden', idx !== tabIdx);
+            });
+
+            document.getElementById('tutPrevBtn').classList.toggle('hidden', tabIdx === 0);
+            document.getElementById('tutNextBtn').classList.toggle('hidden', tabIdx === 2);
+
+            if (tabIdx === 1) resizeMiniCanvas();
+        }
+
+        function resizeMiniCanvas() {
+            const rect = miniCanvas.parentElement.getBoundingClientRect();
+            const w = Math.max(240, rect.width || 480);
+            const h = Math.max(96, rect.height || 112);
+            const dpr = window.devicePixelRatio || 1;
+            miniCanvas.width = w * dpr;
+            miniCanvas.height = h * dpr;
+            miniCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawMiniDemoWave() {
+            if (tutorialModal.classList.contains('hidden') || currentTutTab !== 1) return;
+            const rect = miniCanvas.getBoundingClientRect();
+            const w = Math.max(240, rect.width || 480);
+            const h = Math.max(96, rect.height || 112);
+
+            miniCtx.clearRect(0, 0, w, h);
+            miniCtx.beginPath();
+            miniCtx.moveTo(0, h / 2);
+            miniCtx.lineTo(w, h / 2);
+            miniCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            miniCtx.lineWidth = 1;
+            miniCtx.stroke();
+
+            const sA = parseFloat(sbSliderA.value);
+            const sB = parseFloat(sbSliderB.value);
+            const sC = (parseInt(sbSliderC.value, 10) * Math.PI) / 4;
+            const sD = parseFloat(sbSliderD.value);
+
+            // กราฟมาตรฐาน y = sin(x)
+            miniCtx.beginPath();
+            for (let px = 0; px <= w; px += 3) {
+                const x = (px / w) * 3 * Math.PI;
+                const py = h / 2 - Math.sin(x) * (h * 0.22);
+                if (px === 0) miniCtx.moveTo(px, py);
+                else miniCtx.lineTo(px, py);
+            }
+            miniCtx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+            miniCtx.setLineDash([4, 4]);
+            miniCtx.lineWidth = 1.5;
+            miniCtx.stroke();
+            miniCtx.setLineDash([]);
+
+            // กราฟที่กำลังทดลองปรับ
+            miniCtx.beginPath();
+            for (let px = 0; px <= w; px += 2) {
+                const x = (px / w) * 3 * Math.PI;
+                const y = sA * Math.sin(sB * x - sC) + sD;
+                const py = h / 2 - y * (h * 0.22);
+                if (px === 0) miniCtx.moveTo(px, py);
+                else miniCtx.lineTo(px, py);
+            }
+            miniCtx.strokeStyle = '#22d3ee';
+            miniCtx.shadowColor = '#22d3ee';
+            miniCtx.shadowBlur = 10;
+            miniCtx.lineWidth = 3;
+            miniCtx.stroke();
+            miniCtx.shadowBlur = 0;
+        }
+
+        document.querySelectorAll('.tut-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sfx.playTick();
+                switchTutTab(parseInt(btn.dataset.tab, 10));
+            });
+        });
+
+        document.getElementById('tutPrevBtn').addEventListener('click', () => {
+            sfx.playTick();
+            if (currentTutTab > 0) switchTutTab(currentTutTab - 1);
+        });
+
+        document.getElementById('tutNextBtn').addEventListener('click', () => {
+            sfx.playTick();
+            if (currentTutTab < 2) switchTutTab(currentTutTab + 1);
+        });
+
+        function closeTutorial() {
+            sfx.playTick();
+            tutorialModal.classList.add('hidden');
+            resizeCanvas();
+        }
+
+        document.getElementById('startGameBtn').addEventListener('click', closeTutorial);
+        document.getElementById('tutorialCloseX').addEventListener('click', closeTutorial);
+        tutorialModal.addEventListener('click', e => {
+            if (e.target === tutorialModal) closeTutorial();
+        });
+
+        document.getElementById('tutorialOpenBtn').addEventListener('click', () => {
+            sfx.playTick();
+            tutorialModal.classList.remove('hidden');
+            switchTutTab(0);
+        });
+
+        // หน้าต่างอธิบายตัวแปรรายตัว (Variable Info Modal)
+        const varDetailModal = document.getElementById('varDetailModal');
+        function openVariableInfoModal(key) {
+            const info = VARIABLE_GUIDE[key];
+            if (!info) return;
+
+            const badge = document.getElementById('varDetailBadge');
+            badge.textContent = info.badge;
+            badge.className = info.badgeClass;
+            document.getElementById('varDetailTitle').textContent = info.title;
+            document.getElementById('varDetailSubtitle').textContent = info.subtitle;
+            document.getElementById('varDetailRole').textContent = info.role;
+            document.getElementById('varDetailFormula').textContent = info.formula;
+            document.getElementById('varDetailTip').textContent = info.tip;
+
+            document.querySelectorAll('.var-switch-btn').forEach(b => {
+                const isSelected = b.dataset.switchVar === key;
+                b.classList.toggle('ring-2', isSelected);
+                b.classList.toggle('ring-white/80', isSelected);
+            });
+
+            varDetailModal.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('.var-info-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.stopPropagation();
+                sfx.playTick();
+                openVariableInfoModal(btn.dataset.info);
+            });
+        });
+
+        document.querySelectorAll('.var-switch-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sfx.playTick();
+                openVariableInfoModal(btn.dataset.switchVar);
+            });
+        });
+
+        document.getElementById('closeVarDetailBtn').addEventListener('click', () => {
+            sfx.playTick();
+            varDetailModal.classList.add('hidden');
+        });
+
+        varDetailModal.addEventListener('click', e => {
+            if (e.target === varDetailModal) {
+                sfx.playTick();
+                varDetailModal.classList.add('hidden');
+            }
+        });
+
+        /**
+         * =========================================================================
+         * 11. Event Listeners หลัก & Main Animation Loop
+         * =========================================================================
+         */
+        let sliderDragStarted = false;
+
+        function handleSliderInput(paramKey, rawVal, recordUndo = true) {
+            if (gameState !== 'EDIT') return;
+            if (recordUndo) pushUndoState();
+            sfx.playTick();
+
+            if (paramKey === 'A') params.A = parseFloat(rawVal);
+            if (paramKey === 'B') params.B = parseFloat(rawVal);
+            if (paramKey === 'C') params.C_steps = parseInt(rawVal, 10);
+            if (paramKey === 'D') params.D = parseFloat(rawVal);
+
+            updateEquationUI();
+            updateLockStates();
+        }
+
+        [sliderA, sliderB, sliderC, sliderD].forEach(sl => {
+            sl.addEventListener('pointerdown', () => { sliderDragStarted = true; });
+        });
+
+        sliderA.addEventListener('input', e => {
+            handleSliderInput('A', e.target.value, sliderDragStarted);
+            sliderDragStarted = false;
+        });
+        sliderB.addEventListener('input', e => {
+            handleSliderInput('B', e.target.value, sliderDragStarted);
+            sliderDragStarted = false;
+        });
+        sliderC.addEventListener('input', e => {
+            handleSliderInput('C', e.target.value, sliderDragStarted);
+            sliderDragStarted = false;
+        });
+        sliderD.addEventListener('input', e => {
+            handleSliderInput('D', e.target.value, sliderDragStarted);
+            sliderDragStarted = false;
+        });
+
+        document.querySelectorAll('.fine-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (gameState !== 'EDIT') return;
+                const p = btn.dataset.param;
+                const dir = parseInt(btn.dataset.dir, 10);
+                const lvl = LEVELS[currentLevelIdx];
+                if (!lvl.unlocked[p]) return;
+
+                const sliderMap = { A: sliderA, B: sliderB, C: sliderC, D: sliderD };
+                const targetSlider = sliderMap[p];
+                const step = parseFloat(targetSlider.step);
+                const min = parseFloat(targetSlider.min);
+                const max = parseFloat(targetSlider.max);
+                const current = parseFloat(targetSlider.value);
+
+                const nextVal = Math.min(max, Math.max(min, Number((current + dir * step).toFixed(2))));
+                if (nextVal !== current) {
+                    targetSlider.value = nextVal;
+                    handleSliderInput(p, nextVal, true);
+                }
+            });
+        });
+
+        document.getElementById('undoBtn').addEventListener('click', () => {
+            if (gameState !== 'EDIT' || undoStack.length === 0) return;
+            sfx.playTick();
+            params = undoStack.pop();
+            sliderA.value = params.A;
+            sliderB.value = params.B;
+            sliderC.value = params.C_steps;
+            sliderD.value = params.D;
+            updateEquationUI();
+            updateLockStates();
+        });
+
+        const speedBtn = document.getElementById('speedBtn');
+        speedBtn.addEventListener('click', () => {
+            sfx.playTick();
+            speedMultiplier = speedMultiplier === 1 ? 2 : 1;
+            speedBtn.textContent = `⚡${speedMultiplier}x`;
+        });
+
+        actionBtn.addEventListener('click', () => {
+            if (gameState === 'EDIT') {
+                launchGlider();
+            } else {
+                sfx.playTick();
+                resetFlightState();
+            }
+        });
+
+        document.getElementById('defaultResetBtn').addEventListener('click', () => {
+            sfx.playTick();
+            loadLevel(currentLevelIdx, false);
+        });
+
+        document.getElementById('overlayRetryBtn').addEventListener('click', () => {
+            sfx.playTick();
+            const lvl = LEVELS[currentLevelIdx];
+            if ((lvl.maxAttempts && remainingAttempts <= 0) || remainingTime <= 0) {
+                loadLevel(currentLevelIdx, true);
+            } else {
+                resetFlightState();
+            }
+        });
+
+        document.getElementById('overlayNextBtn').addEventListener('click', () => {
+            sfx.playTick();
+            const [, modeEndIdx] = MODES[currentMode].range;
+            if (currentLevelIdx < modeEndIdx) {
+                loadLevel(currentLevelIdx + 1, false);
+            } else {
+                document.getElementById('resultOverlay').classList.add('hidden');
+                resetConfirmBox.classList.add('hidden');
+                renderScoreSummary();
+                scoreModal.classList.remove('hidden');
+            }
+        });
+
+        const toggleAnnotBtn = document.getElementById('toggleAnnotBtn');
+        toggleAnnotBtn.addEventListener('click', () => {
+            sfx.playTick();
+            showMathAnnotations = !showMathAnnotations;
+            toggleAnnotBtn.classList.toggle('opacity-50', !showMathAnnotations);
+        });
+
+        const hintBox = document.getElementById('hintBox');
+        document.getElementById('hintBtn').addEventListener('click', () => {
+            sfx.playTick();
+            hintBox.classList.toggle('hidden');
+        });
+        document.getElementById('closeHintBtn').addEventListener('click', () => {
+            sfx.playTick();
+            hintBox.classList.add('hidden');
+        });
+
+        document.getElementById('soundBtn').addEventListener('click', () => {
+            sfx.muted = !sfx.muted;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', sfx.muted);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', !sfx.muted);
+            if (!sfx.muted) sfx.playTick();
+        });
+
+        window.addEventListener('keydown', e => {
+            if (!tutorialModal.classList.contains('hidden') ||
+                !modeLevelModal.classList.contains('hidden') ||
+                !scoreModal.classList.contains('hidden') ||
+                !varDetailModal.classList.contains('hidden')) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                actionBtn.click();
+            } else if (e.code === 'KeyR') {
+                e.preventDefault();
+                sfx.playTick();
+                loadLevel(currentLevelIdx, false);
+            }
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => resizeCanvas());
+            ro.observe(canvasWrapper);
+        }
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            resizeMiniCanvas();
+        });
+
+        function gameLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+            lastFrameTime = timestamp;
+
+            updateSimulation(dt);
+            drawScene();
+            drawMiniDemoWave();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            updateSandboxReadouts();
+            selectMode('easy', 0);
+            switchTutTab(0);
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
